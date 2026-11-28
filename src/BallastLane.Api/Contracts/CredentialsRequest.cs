@@ -6,9 +6,9 @@ public sealed class CredentialsRequest
 {
     private string? email;
 
-    [Required, EmailAddress, MaxLength(254)]
+    [Required(ErrorMessage = "Email is required."), EmailAddress, MaxLength(254)]
     public string? Email { get => email; init => email = value?.Trim(); }
 
-    [Required, MaxLength(128)]
+    [Required(ErrorMessage = "Password is required."), MaxLength(128)]
     public string? Password { get; init; }
 }
