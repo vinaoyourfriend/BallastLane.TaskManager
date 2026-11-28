@@ -24,6 +24,7 @@ The trail is the evidence for the exercise's GenAI criterion: how AI-generated c
 | 9 | [Review 05 fixes handoff](review-05-fixes-handoff.md) | Codex: session endpoint, stricter console checks, refactor | — |
 | 10 | [Review 06](review-06.md) | Final code review and a fresh-clone check | Approved |
 | 11 | [Review 07](review-07.md) | Whole-codebase audit: security, correctness and cleanup passes | Still approved; 3 Should (S15–S17) |
+| 12 | [Review 07 fixes handoff](review-07-fixes-handoff.md) | Codex: email punctuation, stale deletion, readability and formatting | Awaiting Review 08 |
 
 ## Conventions
 
@@ -45,3 +46,5 @@ The trail is the evidence for the exercise's GenAI criterion: how AI-generated c
 | S11 | Five mistyped passwords would lock the demo account during the live demo. | Live API probe |
 | M6 | Every signed-out visit logged a 401 error in the browser console, and a permissive test filter hid it. | Manual browser run |
 | F1 | The demo script failed on Windows PowerShell 5.1. | Fresh-clone check |
+| S15 | Identity rejected valid email punctuation because email doubled as the username. | Live API probe |
+| S16 | A task already deleted elsewhere remained in the workspace after a 404. | Whole-codebase audit |

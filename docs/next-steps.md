@@ -1,24 +1,29 @@
 # Next steps
 
-## Review 05 follow-up ready for Review 06
+## Review 07 fixes ready for Review 08
 
-Public session startup removes the anonymous 401 console error. Happy-path browser checks now
-require a completely clean console. Wrong-password, validation, session-expiry, and retry scenarios
-are named negative tests with narrow expected-status allowances.
+S15 and S16 are fixed with separate failing-test and passing-implementation commits.
+The S17 readability refactor and N21 .NET formatting are separate commits.
+N19, N20, N22 and N28 are also addressed.
 
-The frontend is formatted and split into useTasks, TaskToolbar, and task/account components.
-Credential validation is in auth, with shared task statuses reused across validation and controls.
-See review-05-fixes-handoff.md for red/green evidence and setup verification.
+See [the Review 08 handoff](reviews/review-07-fixes-handoff.md) for the changes,
+commit evidence, verification results and deliberately deferred optional items.
+Review 06 approved the prior implementation; Review 07 remained approved and identified
+these follow-ups. Independent Review 08 is the next checkpoint.
 
 ## Remaining work
 
-1. Claude Review 06: review the M6 fix and separate S12/S13 refactors before merging.
-2. Address any final code findings with focused tests.
+1. Claude Review 08: verify the Review 07 fixes on `fix/review-07`.
+2. Merge the approved follow-up branch into main after review.
 3. Prepare the presentation: story, architecture, TDD history, demo, and GenAI correction examples.
-4. Finalize hosting/deployment choices after review. The current demo deliberately uses the
-   README's two-terminal API/Vite setup; optional single-command SPA hosting is deferred.
+4. Finalize hosting/deployment choices. The demo uses the README's two-terminal API/Vite setup;
+   optional single-command SPA hosting is deferred.
 
-Previously optional backend nits remain deferred: shared settings, creation timestamps/order,
-relative database resolution, malformed-JSON root classification, validation wording, and final
-.NET formatting. N15 describes expected deserialization behavior and requires no action.
-All project and presentation content must remain in English.
+Optional Review 07 items N23-N27 remain deferred: empty-Guid validation attributes,
+metadata-driven OpenAPI authorization, a PUT response-body contract, consolidated email
+normalization, and shared validation limits. The UTC seed-date choice (N22) is documented.
+
+Previously optional backend items remain deferred: shared settings, creation timestamps/order,
+relative database resolution, malformed-JSON root classification, and validation wording.
+.NET formatting has now been completed. N15 describes expected deserialization behavior
+and requires no action. All project and presentation content must remain in English.
