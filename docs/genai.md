@@ -133,6 +133,26 @@ Final verification: 96 backend Release tests, 25 frontend tests, build, lint, fo
 12 browser scenarios passed. A fresh local clone also passed locked restore, tool restore,
 npm ci, frontend checks, and the complete browser suite without tracked-file changes.
 
+## Review 07: whole-codebase edge cases
+
+The whole-codebase audit exposed valid email addresses rejected by Identity's username
+character allowlist. An API regression with an apostrophe failed with 400 instead of 201;
+the plus-tagged address already passed. Disabling only the username character check
+made both registration and sign-in cases pass, while HTTP email validation and unique-email
+validation remained in place.
+
+The audit also found that a delete returning 404 left a stale task row. A UI test failed
+before the correction, then passed when that specific result was treated as completed
+deletion. Other failures still preserve the row and show an error. A separate test-first
+correction removed the registration Location pointing at a protected endpoint without
+automatically signing the new user in.
+
+Readability changes and .NET formatting were committed separately from behavior fixes.
+Final verification passed 98 backend tests, 26 frontend tests, 12 desktop/mobile browser
+scenarios, the frontend build and lint, and both frontend/.NET formatting checks.
+See [the Review 08 handoff](reviews/review-07-fixes-handoff.md) for commit-level evidence.
+These results are developer verification; Review 08 remains independent.
+
 ## Concrete defect-to-test examples for the presentation
 
 | Review finding | Generated defect or missing edge case | Correction and validation |
@@ -142,6 +162,8 @@ npm ci, frontend checks, and the complete browser suite without tracked-file cha
 | S8 | Required, domain, and JSON errors used different keys | JSON metadata and path normalization; exact field-key API tests |
 | S11 | Demo user locked out after mistyped passwords | Development-only seed disables demo lockout; six wrong passwords then successful login tested |
 | M6 | Anonymous /me produced a console error masked by a broad allowlist | Public session 200, protected /me retained; zero-allowance happy-path browser tests fail before and pass after |
+| S15 | Identity rejected valid email punctuation as an invalid username | Apostrophe registration API test failed with 400; username character check disabled while email validation stays enabled |
+| S16 | A task deleted elsewhere stayed visible after a 404 | UI regression failed before; missing-task deletion now removes the row and keeps other rows |
 
 These examples connect the prompt/output to independent review, a failing behavior test, a
 correction, and passing evidence. The review trail supports the discussion; it does not replace
@@ -152,5 +174,6 @@ understanding the code, authentication model, validation boundaries, or test lim
 Task management, SQLite, cookies, field limits/statuses, and two APIs in one host are choices,
 not extra Ballast Lane requirements. Account/CRUD flows are implemented. Optional one-command
 SPA hosting is deferred; the README leads with explicit two-terminal instructions.
-Independent Review 06, final hosting choices, and presentation remain pending.
+Reviews 06 and 07 approved the implementation; the Review 07 follow-ups await independent Review 08.
+Final hosting choices and presentation remain pending.
 This is developer evidence, not Claude's approval.

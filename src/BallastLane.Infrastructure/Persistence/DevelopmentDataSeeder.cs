@@ -27,6 +27,7 @@ public sealed class DevelopmentDataSeeder(AppDbContext database, UserManager<App
                 throw new InvalidOperationException("Could not disable lockout for the Development demo account.");
         }
         if (await database.Tasks.AnyAsync(task => task.UserId == user.Id, cancellationToken)) return;
+        // Sample dates use UTC as the server reference; the UI uses the browser's local date for overdue badges.
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         database.Tasks.AddRange(
             TaskItem.Create(user.Id, "Prepare the API walkthrough", "Demonstrate the authenticated CRUD flow.",

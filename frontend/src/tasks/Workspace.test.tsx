@@ -9,7 +9,6 @@ import { TaskList } from './TaskList'
 function client(items: TaskItem[] = []): ApiClient {
   return {
     session: vi.fn(),
-    me: vi.fn(),
     login: vi.fn(),
     register: vi.fn(),
     logout: vi.fn().mockResolvedValue(undefined),
@@ -76,6 +75,39 @@ it('supports list failure/retry and search with an explicit empty-filter state',
   expect(screen.getByText('Nothing in this view.')).toBeVisible()
   await user.click(screen.getByRole('button', { name: 'Clear filters' }))
   expect(screen.getByRole('article', { name: 'Review API' })).toBeVisible()
+})
+
+it('removes an already-deleted task after a 404 and keeps the remaining tasks', async () => {
+  const api = client([
+    {
+      id: 'missing',
+      title: 'Deleted elsewhere',
+      description: '',
+      status: 'ToDo',
+      dueDate: '2026-12-15',
+    },
+    {
+      id: 'remaining',
+      title: 'Still here',
+      description: '',
+      status: 'Done',
+      dueDate: '2026-12-16',
+    },
+  ])
+  vi.mocked(api.deleteTask).mockRejectedValue(new ApiError(404, 'This task could not be found.'))
+  const user = userEvent.setup()
+  render(<Workspace api={api} user={account} onSignedOut={vi.fn()} />)
+  await user.click(await screen.findByRole('button', { name: 'Delete task: Deleted elsewhere' }))
+  await user.click(screen.getByRole('button', { name: 'Delete task' }))
+  await waitFor(() =>
+    expect(screen.queryByRole('article', { name: 'Deleted elsewhere' })).not.toBeInTheDocument(),
+  )
+  expect(api.deleteTask).toHaveBeenCalledWith('missing')
+  expect(screen.getByRole('article', { name: 'Still here' })).toBeVisible()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  expect(screen.getByText('1 of 1 tasks')).toBeVisible()
+  expect(screen.getByRole('status')).toHaveTextContent('Task deleted.')
 })
 
 it('retains a task and offers a safe exit when deletion fails', async () => {

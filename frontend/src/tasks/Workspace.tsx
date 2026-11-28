@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { statuses } from '../api/types'
 import type { ApiClient, TaskItem, TaskStatus, TaskWrite, User } from '../api/types'
 import { Brand } from '../components/Brand'
 import { Icon } from '../components/Icon'
@@ -61,9 +62,9 @@ export function Workspace({
 
   const counts = {
     All: tasks.length,
-    ToDo: tasks.filter((task) => task.status === 'ToDo').length,
-    InProgress: tasks.filter((task) => task.status === 'InProgress').length,
-    Done: tasks.filter((task) => task.status === 'Done').length,
+    ...(Object.fromEntries(
+      statuses.map((status) => [status, tasks.filter((task) => task.status === status).length]),
+    ) as Record<TaskStatus, number>),
   }
   const query = search.trim().toLocaleLowerCase('en')
   const visible = tasks.filter(

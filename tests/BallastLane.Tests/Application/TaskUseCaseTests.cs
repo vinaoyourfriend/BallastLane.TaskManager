@@ -34,7 +34,7 @@ public class TaskUseCaseTests
         var task = TaskItem.Create(owner, "Demo", "", dueDate);
         var repository = new RecordingTaskRepository { Found = task };
         var found = await new UpdateTask(repository).ExecuteAsync(task.Id, owner,
-            new("Updated", "Description", TaskItemStatus.Done, dueDate));
+            new("Updated", "Description", dueDate, TaskItemStatus.Done));
         Assert.True(found);
         Assert.Equal(task.Id, repository.LastId);
         Assert.Equal(owner, repository.LastOwner);
@@ -50,7 +50,7 @@ public class TaskUseCaseTests
         var task = TaskItem.Create(owner, "Original", "", dueDate);
         var repository = new RecordingTaskRepository { Found = task };
         await Assert.ThrowsAsync<DomainValidationException>(() => new UpdateTask(repository)
-            .ExecuteAsync(task.Id, owner, new(" ", "", TaskItemStatus.Done, dueDate)));
+            .ExecuteAsync(task.Id, owner, new(" ", "", dueDate, TaskItemStatus.Done)));
         Assert.Equal("Original", task.Title);
         Assert.Null(repository.Updated);
         Assert.Equal(0, repository.SaveCount);
@@ -61,7 +61,7 @@ public class TaskUseCaseTests
     {
         var repository = new RecordingTaskRepository();
         Assert.False(await new UpdateTask(repository).ExecuteAsync(Guid.NewGuid(), owner,
-            new("Updated", "", TaskItemStatus.ToDo, dueDate)));
+            new("Updated", "", dueDate, TaskItemStatus.ToDo)));
         Assert.False(await new DeleteTask(repository).ExecuteAsync(Guid.NewGuid(), owner));
         Assert.Null(repository.Updated);
         Assert.Null(repository.Removed);

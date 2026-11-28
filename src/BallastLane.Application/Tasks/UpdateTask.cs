@@ -2,7 +2,7 @@ using BallastLane.Domain.Tasks;
 
 namespace BallastLane.Application.Tasks;
 
-public sealed record UpdateTaskRequest(string Title, string Description, TaskItemStatus Status, DateOnly DueDate);
+public sealed record UpdateTaskRequest(string Title, string Description, DateOnly DueDate, TaskItemStatus Status);
 
 public sealed class UpdateTask(ITaskRepository repository)
 {
@@ -11,7 +11,7 @@ public sealed class UpdateTask(ITaskRepository repository)
     {
         var task = await repository.GetAsync(id, userId, cancellationToken);
         if (task is null) return false;
-        task.Update(request.Title, request.Description, request.Status, request.DueDate);
+        task.Update(request.Title, request.Description, request.DueDate, request.Status);
         repository.Update(task);
         await repository.SaveChangesAsync(cancellationToken);
         return true;

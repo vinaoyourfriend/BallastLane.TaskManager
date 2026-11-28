@@ -45,7 +45,7 @@ public sealed class TasksController(CreateTask create, ListTasks list, GetTask g
     {
         if (id == Guid.Empty) return InvalidId();
         var found = await update.ExecuteAsync(id, CurrentUser.GetId(User),
-            new(request.Title!, request.Description ?? "", request.Status!.Value, request.DueDate!.Value),
+            new(request.Title!, request.Description ?? "", request.DueDate!.Value, request.Status!.Value),
             cancellationToken);
         return found ? NoContent() : NotFound();
     }

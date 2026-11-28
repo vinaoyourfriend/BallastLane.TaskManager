@@ -8,6 +8,29 @@ import { FieldError } from '../components/FormFeedback'
 import { submissionError, useErrorFocus } from '../forms'
 import { validateCredentials } from './validation'
 
+const authCopy = {
+  register: {
+    title: 'A fresh start.',
+    description: 'Create your account and make room for your next step.',
+    submitLabel: 'Create account',
+    busyLabel: 'Creating account...',
+    switchPrompt: 'Already have an account?',
+    switchLabel: 'Back to sign in',
+    passwordAutoComplete: 'new-password',
+    passwordHintId: 'password-hint',
+  },
+  login: {
+    title: 'Welcome back.',
+    description: 'Sign in to pick up where you left off.',
+    submitLabel: 'Sign in',
+    busyLabel: 'Signing in...',
+    switchPrompt: 'New around here?',
+    switchLabel: 'Create an account',
+    passwordAutoComplete: 'current-password',
+    passwordHintId: '',
+  },
+} as const
+
 export function AuthScreen({
   api,
   onAuthenticated,
@@ -26,6 +49,7 @@ export function AuthScreen({
   const [busy, setBusy] = useState(false)
   const form = useRef<HTMLFormElement>(null)
   useErrorFocus(errors, form)
+  const copy = registering ? authCopy.register : authCopy.login
 
   function switchMode(value: boolean) {
     setRegistering(value)
@@ -112,23 +136,14 @@ export function AuthScreen({
             <span className="eyebrow">A SPACE FOR YOUR WORK</span>
             <span className="tiny-mark">01 / START</span>
           </div>
-          <h1 id="auth-title">{registering ? 'A fresh start.' : 'Welcome back.'}</h1>
-          <p className="auth-description">
-            {registering
-              ? 'Create your account and make room for your next step.'
-              : 'Sign in to pick up where you left off.'}
-          </p>
+          <h1 id="auth-title">{copy.title}</h1>
+          <p className="auth-description">{copy.description}</p>
           {(success || notice) && (
             <div className="notice" role="status">
               {success || notice}
             </div>
           )}
-          <form
-            ref={form}
-            onSubmit={submit}
-            noValidate
-            aria-label={registering ? 'Create account' : 'Sign in'}
-          >
+          <form ref={form} onSubmit={submit} noValidate aria-label={copy.submitLabel}>
             {message && (
               <div role="alert" className="error-banner">
                 {message}
@@ -158,13 +173,13 @@ export function AuthScreen({
                   id="password"
                   name="password"
                   type="password"
-                  autoComplete={registering ? 'new-password' : 'current-password'}
+                  autoComplete={copy.passwordAutoComplete}
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   maxLength={128}
                   aria-invalid={!!errors.password}
                   aria-describedby={
-                    [registering ? 'password-hint' : '', errors.password ? 'password-error' : '']
+                    [copy.passwordHintId, errors.password ? 'password-error' : '']
                       .filter(Boolean)
                       .join(' ') || undefined
                   }
@@ -180,25 +195,19 @@ export function AuthScreen({
               </div>
             </fieldset>
             <button className="button primary auth-submit" type="submit" disabled={busy}>
-              {busy
-                ? registering
-                  ? 'Creating account...'
-                  : 'Signing in...'
-                : registering
-                  ? 'Create account'
-                  : 'Sign in'}
+              {busy ? copy.busyLabel : copy.submitLabel}
               {!busy && <Icon name="arrow" size={18} />}
             </button>
           </form>
           <p className="auth-switch">
-            {registering ? 'Already have an account?' : 'New around here?'}{' '}
+            {copy.switchPrompt}{' '}
             <button
               className="text-button"
               type="button"
               disabled={busy}
               onClick={() => switchMode(!registering)}
             >
-              {registering ? 'Back to sign in' : 'Create an account'}
+              {copy.switchLabel}
             </button>
           </p>
           <div className="auth-footnote">

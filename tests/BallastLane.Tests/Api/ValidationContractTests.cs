@@ -24,7 +24,10 @@ public class ValidationContractTests(ApiFactory factory) : IClassFixture<ApiFact
         await client.RegisterAndLoginAsync();
         var body = new Dictionary<string, object?>
         {
-            ["title"] = "Demo", ["description"] = "", ["status"] = "ToDo", ["dueDate"] = "2026-12-15"
+            ["title"] = "Demo",
+            ["description"] = "",
+            ["status"] = "ToDo",
+            ["dueDate"] = "2026-12-15"
         };
         switch (failure)
         {
@@ -92,7 +95,10 @@ public class ValidationContractTests(ApiFactory factory) : IClassFixture<ApiFact
         await client.RegisterAndLoginAsync();
         var body = new Dictionary<string, object?>
         {
-            ["title"] = "Demo", ["description"] = "", ["status"] = "ToDo", ["dueDate"] = "2026-12-15"
+            ["title"] = "Demo",
+            ["description"] = "",
+            ["status"] = "ToDo",
+            ["dueDate"] = "2026-12-15"
         };
         body[field] = value;
         using var response = await client.SendJsonAsync(HttpMethod.Post, "/api/tasks", body);

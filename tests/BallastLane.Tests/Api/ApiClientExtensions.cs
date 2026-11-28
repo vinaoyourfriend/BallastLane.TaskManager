@@ -37,6 +37,9 @@ internal static class ApiClientExtensions
 
     public static object ValidTask(string title = "Demo") => new
     {
-        title, description = "  Description  ", status = "ToDo", dueDate = "2026-12-15"
+        title,
+        description = "  Description  ",
+        status = "ToDo",
+        dueDate = "2026-12-15"
     };
 }

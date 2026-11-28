@@ -1,5 +1,5 @@
 using BallastLane.Api.Contracts;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
+using BallastLane.Api.Errors;
 using BallastLane.Api.Security;
 using BallastLane.Application.Accounts;
 using Microsoft.AspNetCore.Antiforgery;
@@ -40,13 +40,9 @@ public sealed class AuthController(IAccountService accounts, IAntiforgery antifo
     public async Task<IActionResult> Register(CredentialsRequest request, CancellationToken cancellationToken)
     {
         var result = await accounts.RegisterAsync(request.Email!, request.Password!, cancellationToken);
-        if (result.User is not null) return Created("/api/auth/me", result.User);
-        var errors = new ModelStateDictionary();
-        foreach (var (field, messages) in result.Errors)
-            foreach (var message in messages)
-                errors.AddModelError(field, message);
-        return ValidationProblem(statusCode: result.Duplicate ? StatusCodes.Status409Conflict : StatusCodes.Status400BadRequest,
-            modelStateDictionary: errors);
+        if (result.User is not null) return StatusCode(StatusCodes.Status201Created, result.User);
+        var status = result.Duplicate ? StatusCodes.Status409Conflict : StatusCodes.Status400BadRequest;
+        return StatusCode(status, ValidationProblems.Create(HttpContext, result.Errors, status));
     }
 
     [AllowAnonymous]

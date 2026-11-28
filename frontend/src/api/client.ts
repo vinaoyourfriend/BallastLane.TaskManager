@@ -57,6 +57,12 @@ function errorMessage(status: number) {
   return 'The server could not complete your request. Please try again.'
 }
 
+function networkFailure(error: unknown): never {
+  if (typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError')
+    throw error
+  throw new ApiError(0, 'Unable to reach the server. Please try again.')
+}
+
 export function createApiClient(
   options: { fetch?: typeof fetch; onUnauthorized?: () => void } = {},
 ): ApiClient {
@@ -75,14 +81,7 @@ export function createApiClient(
         headers: { Accept: 'application/json', ...init.headers },
       })
     } catch (error) {
-      if (
-        typeof error === 'object' &&
-        error !== null &&
-        'name' in error &&
-        error.name === 'AbortError'
-      )
-        throw error
-      throw new ApiError(0, 'Unable to reach the server. Please try again.')
+      networkFailure(error)
     }
     if (response.status === 401) {
       if (protectedRequest) options.onUnauthorized?.()
@@ -92,14 +91,7 @@ export function createApiClient(
     try {
       text = await response.text()
     } catch (error) {
-      if (
-        typeof error === 'object' &&
-        error !== null &&
-        'name' in error &&
-        error.name === 'AbortError'
-      )
-        throw error
-      throw new ApiError(0, 'Unable to reach the server. Please try again.')
+      networkFailure(error)
     }
     let data: unknown
     try {
@@ -152,7 +144,6 @@ export function createApiClient(
       const session = checked(await request('/api/auth/session', { signal }, false), isSession)
       return session.authenticated ? session.user : null
     },
-    me: async (signal) => checked(await request('/api/auth/me', { signal }), isUser),
     login: async (input) =>
       checked(await write('POST', '/api/auth/login', credentials(input), false), isUser),
     register: async (input) =>

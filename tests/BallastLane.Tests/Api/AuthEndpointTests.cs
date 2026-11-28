@@ -18,7 +18,7 @@ public class AuthEndpointTests(ApiFactory factory) : IClassFixture<ApiFactory>
         using var registration = await client.SendJsonAsync(HttpMethod.Post, "/api/auth/register",
             new { email, password = ApiClientExtensions.Password });
         Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
-        Assert.Equal("/api/auth/me", registration.Headers.Location?.OriginalString);
+        Assert.Null(registration.Headers.Location);
         var account = await registration.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(email, account.GetProperty("email").GetString());
         Assert.False(account.TryGetProperty("passwordHash", out _));
@@ -55,11 +55,34 @@ public class AuthEndpointTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         using var replay = factory.CreateClient(new WebApplicationFactoryClientOptions
         {
-            BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false, HandleCookies = false
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false,
+            HandleCookies = false
         });
         replay.DefaultRequestHeaders.Add("Cookie", ticket.Split(';')[0]);
         using var replayed = await replay.GetAsync("/api/auth/me");
         Assert.Equal(HttpStatusCode.Unauthorized, replayed.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("o'brien")]
+    [InlineData("ana+tasks")]
+    public async Task Valid_email_punctuation_can_register_and_sign_in(string localPart)
+    {
+        using var client = factory.CreateSession();
+        var email = $"{localPart}-{Guid.NewGuid():N}@example.test";
+        using var registration = await client.SendJsonAsync(HttpMethod.Post, "/api/auth/register",
+            new { email, password = ApiClientExtensions.Password });
+        Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
+        var account = await registration.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(email, account.GetProperty("email").GetString());
+
+        using var login = await client.SendJsonAsync(HttpMethod.Post, "/api/auth/login",
+            new { email, password = ApiClientExtensions.Password });
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        using var me = await client.GetAsync("/api/auth/me");
+        Assert.Equal(HttpStatusCode.OK, me.StatusCode);
+        Assert.Equal(email, (await me.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("email").GetString());
     }
 
     [Fact]

@@ -1,11 +1,11 @@
 using System.Text.Json.Serialization;
-using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using BallastLane.Api.Errors;
 using BallastLane.Api.OpenApi;
 using BallastLane.Api.Security;
 using BallastLane.Application;
 using BallastLane.Infrastructure;
 using BallastLane.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
