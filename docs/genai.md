@@ -174,6 +174,7 @@ understanding the code, authentication model, validation boundaries, or test lim
 Task management, SQLite, cookies, field limits/statuses, and two APIs in one host are choices,
 not extra Ballast Lane requirements. Account/CRUD flows are implemented. Optional one-command
 SPA hosting is deferred; the README leads with explicit two-terminal instructions.
-Reviews 06 and 07 approved the implementation; the Review 07 follow-ups await independent Review 08.
+Review 08 approved the Review 07 follow-ups, which are merged into main. Its two optional nits
+are completed with full-suite verification; see [the completion record](reviews/review-08-nits.md).
 Final hosting choices and presentation remain pending.
 This is developer evidence, not Claude's approval.
