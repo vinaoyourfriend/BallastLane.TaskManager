@@ -1,0 +1,2 @@
+# Keep frontend formatting reproducible after checkout on Windows.
+frontend/** text=auto eol=lf

@@ -14,17 +14,17 @@ Source read in full: Net - BLA - Technical Interview Exercise - V6.pdf (3 pages)
 | 1 | Second API for registration/login and public/protected endpoints | User-confirmed single host with separate auth/task controllers, DTOs, and route groups |
 | 1 | Data access layer supporting CRUD | Implemented with explicit use-case commit boundaries |
 | 1 | Independent business logic and validation | Domain/Application separated; field errors mapped in API |
-| 1 | Tests for data, business logic, and endpoints | Unit and real SQLite/HTTP integration tests; expand with frontend |
-| 1 and 3 | TDD in development, preferred in evaluation | Red/green commits for domain, use cases, HTTP, and seed |
-| 1 and 2 | Responsive, user-friendly frontend framework | React/TypeScript shell; full account/task screens pending |
-| 2 | Frontend CRUD and organized components/state | Pending next slice after backend review |
-| 2 | README with setup instructions | Updated for backend, demo, and current UI limits |
+| 1 | Tests for data, business logic, and endpoints | Backend unit/integration, frontend Vitest/Testing Library, and real API browser tests |
+| 1 and 3 | TDD in development, preferred in evaluation | Red/green commits for backend, frontend client/forms, and regression fixes |
+| 1 and 2 | Responsive, user-friendly frontend framework | Account/task screens implemented; desktop/mobile browser checks pass |
+| 2 | Frontend CRUD and organized components/state | Implemented with separate client, forms, task components, and session state |
+| 2 | README with setup instructions | Updated for backend/frontend, demo credentials, and automated checks |
 | 2 | Seeded demo data and credentials | Development account and three tasks; credentials tested/documented |
 | 2 | GenAI task API: title, description, status, due_date, and user | Implemented; HTTP dueDate represents due_date |
 | 2 | Prompt/output/validation/corrections/edge cases/auth | genai.md records prompts, examples, TDD, and corrections |
-| 2 | Present story/choices/architecture/demo over Meet/Zoom with GitHub or IDE | Backend demo script ready; full presentation pending |
-| 3 | Quality, readability, sufficient coverage, correct functionality | Backend checks complete; review and frontend remain |
-| 3 | Optional/desirable: no browser console warnings | Verify final UI flows in frontend slice |
+| 2 | Present story/choices/architecture/demo over Meet/Zoom with GitHub or IDE | Backend script and full browser walkthrough ready; presentation pending |
+| 3 | Quality, readability, sufficient coverage, correct functionality | Backend/frontend checks pass; independent frontend review and final setup remain |
+| 3 | Optional/desirable: no browser console warnings | Happy-path console strictly clean; expected HTTP errors scoped to named negative tests |
 | 3 | GenAI fluency and critical evaluation | Prompt/review record maintained; presentation pending |
 
 ## Not specified

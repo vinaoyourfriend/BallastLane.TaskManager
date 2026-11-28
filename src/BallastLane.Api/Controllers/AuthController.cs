@@ -15,6 +15,16 @@ namespace BallastLane.Api.Controllers;
 public sealed class AuthController(IAccountService accounts, IAntiforgery antiforgery) : ControllerBase
 {
     [AllowAnonymous]
+    [HttpGet("session")]
+    [ProducesResponseType(typeof(SessionResponse), StatusCodes.Status200OK)]
+    public async Task<ActionResult<SessionResponse>> Session(CancellationToken cancellationToken)
+    {
+        if (User.Identity?.IsAuthenticated != true) return Ok(new SessionResponse(false));
+        var user = await accounts.GetAsync(CurrentUser.GetId(User), cancellationToken);
+        return Ok(user is null ? new SessionResponse(false) : new SessionResponse(true, user));
+    }
+
+    [AllowAnonymous]
     [HttpGet("csrf")]
     public IActionResult Csrf()
     {

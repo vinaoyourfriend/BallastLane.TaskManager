@@ -90,8 +90,67 @@ The user confirmed one host with separate auth/task route groups, controllers, a
 No schema change or new migration is required by these validation and seed-policy changes.
 This is a backend-only follow-up for Review 04; frontend CRUD remains pending.
 
+## Frontend slice
+
+The reusable frontend request used the approved contracts: fetch a fresh CSRF token before every
+write; send only four task fields; map canonical field errors; clear session state after protected
+401; support account access, CRUD, confirmation, loading/error/empty states, responsive layout,
+and tests with Vitest/Testing Library plus real API browser verification.
+
+Ten initial API/validation tests failed against stubs, then passed. Six account/form tests failed
+against the old shell/stub, then passed. Later browser tests exposed initial-focus and Tab-boundary
+issues in the dialog; both were corrected and rechecked. The failure-injection test was adjusted
+so React StrictMode could not consume its one-off failure before the visible request.
+
+Three additional regressions failed before their fixes: dismissal from dialog padding and two
+interrupted-response cases. The transport now clears an unauthorized session before reading a
+401 body and maps body interruptions to a recoverable connection error.
+
+Final frontend verification: 24 unit/component tests, eight real API desktop/mobile scenarios,
+TypeScript build, and lint passed. The unchanged backend's 93 Release tests also passed.
+Screenshots were visually inspected; tested flows produced no application console warnings or
+uncaught JS errors. See the frontend handoff for exact coverage and expected HTTP failure messages.
+
+## Review 05: correction of the console test blind spot
+
+The earlier frontend console claim excluded standard HTTP failure messages, including every 401.
+Claude caught an anonymous /me request producing a red console error on every fresh visit.
+The permissive test filter had hidden this behavior. That was a defect in the generated startup
+flow and in its verification, rather than an acceptable clean-console result.
+
+Before the fix, three new backend session tests failed, nine updated frontend tests failed, and
+both desktop/mobile happy-path tests failed on the actual 401 console message. The fix adds
+public, uncached /api/auth/session returning 200 for either authentication state, uses it at
+startup, and keeps /me protected. Happy-path tests now allow no console errors or warnings.
+Wrong password, invalid registration, expired session, and injected failure are explicitly named
+negative tests with only their specific expected HTTP status permitted.
+
+The readability work is a separate behavior-preserving commit: Prettier (100 columns, single
+quotes, no semicolons), extracted useTasks state logic, and TaskToolbar. Credential validation
+was moved into auth and task statuses now have a single shared definition.
+
+Final verification: 96 backend Release tests, 25 frontend tests, build, lint, formatting, and
+12 browser scenarios passed. A fresh local clone also passed locked restore, tool restore,
+npm ci, frontend checks, and the complete browser suite without tracked-file changes.
+
+## Concrete defect-to-test examples for the presentation
+
+| Review finding | Generated defect or missing edge case | Correction and validation |
+| --- | --- | --- |
+| M3 | Omitted dueDate became default(DateOnly) | Required nullable HTTP DTO; missing-date API test returns 400 |
+| S7 | Explicit 0001-01-01 still passed | Domain sentinel rule and atomic-update tests; valid past dates retained |
+| S8 | Required, domain, and JSON errors used different keys | JSON metadata and path normalization; exact field-key API tests |
+| S11 | Demo user locked out after mistyped passwords | Development-only seed disables demo lockout; six wrong passwords then successful login tested |
+| M6 | Anonymous /me produced a console error masked by a broad allowlist | Public session 200, protected /me retained; zero-allowance happy-path browser tests fail before and pass after |
+
+These examples connect the prompt/output to independent review, a failing behavior test, a
+correction, and passing evidence. The review trail supports the discussion; it does not replace
+understanding the code, authentication model, validation boundaries, or test limitations.
+
 ## Scope and limits
 
 Task management, SQLite, cookies, field limits/statuses, and two APIs in one host are choices,
-not extra Ballast Lane requirements. Frontend CRUD/account flows, final hosting, browser checks,
-and presentation remain pending. This is developer evidence, not Claude's approval.
+not extra Ballast Lane requirements. Account/CRUD flows are implemented. Optional one-command
+SPA hosting is deferred; the README leads with explicit two-terminal instructions.
+Independent Review 06, final hosting choices, and presentation remain pending.
+This is developer evidence, not Claude's approval.

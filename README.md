@@ -3,20 +3,30 @@
 A task management application with registration, cookie-based login, and a task API scoped to
 the signed-in user. Tasks include a title, description, status, and due date.
 
-The backend slice is implemented. The React application currently contains
-the initial shell and health check; account and CRUD screens are the next slice.
+The backend and React workspace are implemented. The frontend follow-up is ready for Review 06,
+including account access, task CRUD, status/search filters, and responsive layouts.
 
 ## Quick start
 
 Prerequisites: .NET SDK 10.0.401 (selected by global.json). Node.js 24 was verified for the frontend.
 Microsoft packages are pinned to 10.0.12. No database server or Docker is required.
 
-From the solution root:
+Use two terminals from the solution root.
+
+Terminal 1 - backend:
 
     dotnet restore --locked-mode
     dotnet tool restore
-    dotnet test BallastLane.TaskManager.sln
     dotnet run --project src/BallastLane.Api --launch-profile http
+
+Terminal 2 - frontend:
+
+    cd frontend
+    npm ci
+    npm run dev
+
+Open http://127.0.0.1:5173 and use the demo credentials below.
+The API listens on http://127.0.0.1:5080. No global Node packages are required.
 
 The Development profile serves http://127.0.0.1:5080, applies the SQLite migration, and creates
 the demo account and three sample tasks. Repeated startup preserves existing tasks and edits.
@@ -65,6 +75,7 @@ Cookies use Secure outside Development; local Development supports plain HTTP.
 | Method | Route | Behavior |
 | --- | --- | --- |
 | GET | /api/health | Public liveness, 200; does not query storage |
+| GET | /api/auth/session | Public, uncached 200 session state for startup; no anonymous 401 |
 | GET | /api/auth/csrf | Public antiforgery token |
 | POST | /api/auth/register | 201 user, 400 validation, 409 duplicate email |
 | POST | /api/auth/login | 200 user/session cookie, 401 invalid credentials or lockout |
@@ -91,20 +102,39 @@ OpenAPI describes cookie and antiforgery requirements. In Scalar, fetch the toke
 the CsrfToken header before a write; refresh it after login. Browser requests send same-origin
 cookies automatically. The demo script provides a repeatable walkthrough.
 
-## Frontend shell
+The startup session check uses public /api/auth/session, which returns authenticated=false or
+an authenticated user with HTTP 200. The separate /api/auth/me endpoint stays protected.
 
-In another terminal:
+## Frontend workspace
+
+With the backend running, open another terminal:
 
     cd frontend
     npm ci
     npm run dev
 
-Open http://127.0.0.1:5173. Vite proxies /api to the backend. The page currently checks API health.
+Open http://127.0.0.1:5173 and sign in with the demo credentials, or register a new account.
+Registration returns to sign-in without automatically opening a session.
+Vite proxies /api to the backend; no cross-origin cookie configuration is needed.
 
+The workspace supports task creation, editing, deletion with confirmation, status/search filters,
+and overdue-date highlighting. Failed writes preserve input and show field/form errors.
+A lost session clears the workspace and returns to sign-in. Layouts support mobile widths.
+
+    npm test
     npm run build
     npm run lint
+    npm run format:check
+    npm run test:e2e
 
-The Vite development proxy is not a production hosting configuration. Final UI/hosting follow review.
+Vitest/Testing Library cover client, forms, account flows, and task state. The browser command
+starts its own API/Vite servers with a temporary database, runs desktop/mobile Playwright tests,
+and cleans up. Windows uses installed headless Microsoft Edge. Other platforms need Playwright
+Chromium installed; see frontend/README.md for browser and port overrides.
+Browser screenshots/traces are under frontend/test-results and ignored by Git.
+
+The Vite development proxy is not production hosting. Same-origin production integration and
+deployment remain a final checkpoint after review.
 
 ## Architecture and verification
 
@@ -141,4 +171,6 @@ All project content and future presentation materials must be in English.
 
 See [requirements](docs/requirements.md), [architecture](docs/architecture.md),
 [next steps](docs/next-steps.md), [GenAI record](docs/genai.md), and the
-[backend handoff](docs/reviews/backend-slice-handoff.md).
+[backend handoff](docs/reviews/backend-slice-handoff.md) and
+[frontend Review 05 handoff](docs/reviews/frontend-slice-handoff.md) and
+[Review 06 handoff](docs/reviews/review-05-fixes-handoff.md).
