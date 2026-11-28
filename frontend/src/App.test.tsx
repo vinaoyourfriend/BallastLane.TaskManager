@@ -70,8 +70,12 @@ it('clears authenticated state when a protected request returns 401', async () =
   await user.type(screen.getByLabelText('Password'), 'Password123!')
   await user.click(screen.getByRole('button', { name: 'Sign in' }))
   await screen.findByRole('heading', { name: 'Your tasks.' })
-  transport.mockImplementation(async url => new Response(JSON.stringify(url === '/api/auth/csrf'
-    ? { requestToken: 'token' } : {}), { status: url === '/api/auth/csrf' ? 200 : 401 }))
+  transport.mockImplementation(
+    async (url) =>
+      new Response(JSON.stringify(url === '/api/auth/csrf' ? { requestToken: 'token' } : {}), {
+        status: url === '/api/auth/csrf' ? 200 : 401,
+      }),
+  )
   await user.click(screen.getByRole('button', { name: 'Refresh tasks' }))
   expect(await screen.findByRole('heading', { name: 'Welcome back.' })).toBeVisible()
   expect(screen.getByRole('status')).toHaveTextContent('session has expired')
@@ -83,7 +87,9 @@ it('offers retry when the initial session check cannot reach the server', async 
   const user = userEvent.setup()
   render(<App />)
   expect(await screen.findByRole('alert')).toHaveTextContent('reach the server')
-  transport.mockResolvedValue(new Response(JSON.stringify({ authenticated: false }), { status: 200 }))
+  transport.mockResolvedValue(
+    new Response(JSON.stringify({ authenticated: false }), { status: 200 }),
+  )
   await user.click(screen.getByRole('button', { name: 'Try again' }))
   await waitFor(() => expect(screen.getByRole('heading', { name: 'Welcome back.' })).toBeVisible())
 })

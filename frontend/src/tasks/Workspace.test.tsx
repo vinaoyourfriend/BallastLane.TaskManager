@@ -8,10 +8,17 @@ import { TaskList } from './TaskList'
 
 function client(items: TaskItem[] = []): ApiClient {
   return {
-    session: vi.fn(), me: vi.fn(), login: vi.fn(), register: vi.fn(), logout: vi.fn().mockResolvedValue(undefined),
+    session: vi.fn(),
+    me: vi.fn(),
+    login: vi.fn(),
+    register: vi.fn(),
+    logout: vi.fn().mockResolvedValue(undefined),
     listTasks: vi.fn().mockResolvedValue(items),
-    createTask: vi.fn().mockImplementation(async (input: TaskWrite) => ({ id: 'new-task', ...input })),
-    updateTask: vi.fn().mockResolvedValue(undefined), deleteTask: vi.fn().mockResolvedValue(undefined),
+    createTask: vi
+      .fn()
+      .mockImplementation(async (input: TaskWrite) => ({ id: 'new-task', ...input })),
+    updateTask: vi.fn().mockResolvedValue(undefined),
+    deleteTask: vi.fn().mockResolvedValue(undefined),
   }
 }
 const account = { id: 'user', email: 'demo@example.test' }
@@ -30,9 +37,14 @@ it('creates, edits, and deletes only after confirmation, while keeping state and
   await user.click(within(row).getByRole('button', { name: 'Edit task: Review frontend' }))
   await user.selectOptions(screen.getByLabelText('Status'), 'Done')
   await user.click(screen.getByRole('button', { name: 'Save changes' }))
-  await waitFor(() => expect(api.updateTask).toHaveBeenCalledWith('new-task', {
-    title: 'Review frontend', description: '', status: 'Done', dueDate: '2026-12-15',
-  }))
+  await waitFor(() =>
+    expect(api.updateTask).toHaveBeenCalledWith('new-task', {
+      title: 'Review frontend',
+      description: '',
+      status: 'Done',
+      dueDate: '2026-12-15',
+    }),
+  )
   expect(within(screen.getByRole('article')).getByText('Done')).toBeVisible()
   await user.click(screen.getByRole('button', { name: 'Delete task: Review frontend' }))
   await user.click(screen.getByRole('button', { name: 'Keep task' }))
@@ -45,7 +57,15 @@ it('creates, edits, and deletes only after confirmation, while keeping state and
 })
 
 it('supports list failure/retry and search with an explicit empty-filter state', async () => {
-  const api = client([{ id: '1', title: 'Review API', description: 'Authorization', status: 'ToDo', dueDate: '2020-01-01' }])
+  const api = client([
+    {
+      id: '1',
+      title: 'Review API',
+      description: 'Authorization',
+      status: 'ToDo',
+      dueDate: '2020-01-01',
+    },
+  ])
   vi.mocked(api.listTasks).mockRejectedValueOnce(new ApiError(500, 'Please try again.'))
   const user = userEvent.setup()
   render(<Workspace api={api} user={account} onSignedOut={vi.fn()} />)
@@ -59,8 +79,12 @@ it('supports list failure/retry and search with an explicit empty-filter state',
 })
 
 it('retains a task and offers a safe exit when deletion fails', async () => {
-  const api = client([{ id: '1', title: 'Keep this', description: '', status: 'ToDo', dueDate: '2026-12-15' }])
-  vi.mocked(api.deleteTask).mockRejectedValue(new ApiError(500, 'Unable to delete. Please try again.'))
+  const api = client([
+    { id: '1', title: 'Keep this', description: '', status: 'ToDo', dueDate: '2026-12-15' },
+  ])
+  vi.mocked(api.deleteTask).mockRejectedValue(
+    new ApiError(500, 'Unable to delete. Please try again.'),
+  )
   const user = userEvent.setup()
   render(<Workspace api={api} user={account} onSignedOut={vi.fn()} />)
   await user.click(await screen.findByRole('button', { name: 'Delete task: Keep this' }))
@@ -76,7 +100,11 @@ it('displays status and overdue dates without marking completed tasks overdue', 
     { id: '2', title: 'Finished', description: '', status: 'Done', dueDate: '2020-01-01' },
   ]
   render(<TaskList tasks={items} onEdit={vi.fn()} onDelete={vi.fn()} />)
-  expect(within(screen.getByRole('article', { name: 'Open task' })).getByText('Overdue')).toBeVisible()
-  expect(within(screen.getByRole('article', { name: 'Finished' })).queryByText('Overdue')).not.toBeInTheDocument()
+  expect(
+    within(screen.getByRole('article', { name: 'Open task' })).getByText('Overdue'),
+  ).toBeVisible()
+  expect(
+    within(screen.getByRole('article', { name: 'Finished' })).queryByText('Overdue'),
+  ).not.toBeInTheDocument()
   expect(screen.getByText('In progress')).toBeVisible()
 })

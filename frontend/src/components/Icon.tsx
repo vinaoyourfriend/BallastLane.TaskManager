@@ -1,4 +1,14 @@
-type IconName = 'check' | 'plus' | 'edit' | 'trash' | 'search' | 'close' | 'refresh' | 'logout' | 'arrow' | 'calendar'
+type IconName =
+  | 'check'
+  | 'plus'
+  | 'edit'
+  | 'trash'
+  | 'search'
+  | 'close'
+  | 'refresh'
+  | 'logout'
+  | 'arrow'
+  | 'calendar'
 const paths: Record<IconName, string> = {
   check: 'M5 12l4 4L19 6',
   plus: 'M12 5v14M5 12h14',
@@ -12,8 +22,20 @@ const paths: Record<IconName, string> = {
   calendar: 'M4 6h16v14H4V6M8 3v6M16 3v6M4 11h16',
 }
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-    strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-    <path d={paths[name]} />
-  </svg>
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d={paths[name]} />
+    </svg>
+  )
 }

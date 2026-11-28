@@ -1,5 +1,5 @@
 export const statuses = ['ToDo', 'InProgress', 'Done'] as const
-export type TaskStatus = typeof statuses[number]
+export type TaskStatus = (typeof statuses)[number]
 export type User = { id: string; email: string }
 export type Session = { authenticated: false } | { authenticated: true; user: User }
 export type Credentials = { email: string; password: string }
