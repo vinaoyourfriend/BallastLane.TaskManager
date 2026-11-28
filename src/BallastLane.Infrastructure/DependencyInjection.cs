@@ -24,6 +24,7 @@ public static class DependencyInjection
         services.AddIdentity<AppUser, IdentityRole<Guid>>(options =>
         {
             options.User.RequireUniqueEmail = true;
+            options.User.AllowedUserNameCharacters = string.Empty;
             options.Password.RequiredLength = 8;
             options.Lockout.MaxFailedAccessAttempts = 5;
             options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
