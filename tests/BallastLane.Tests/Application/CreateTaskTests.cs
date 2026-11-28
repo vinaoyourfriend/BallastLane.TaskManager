@@ -1,5 +1,6 @@
 using BallastLane.Application.Tasks;
 using BallastLane.Domain.Tasks;
+using BallastLane.Domain.Common;
 
 namespace BallastLane.Tests.Application;
 
@@ -23,7 +24,7 @@ public class CreateTaskTests
     public async Task Invalid_request_does_not_write_to_storage()
     {
         var repository = new RecordingRepository();
-        await Assert.ThrowsAnyAsync<ArgumentException>(() => new CreateTask(repository)
+        await Assert.ThrowsAsync<DomainValidationException>(() => new CreateTask(repository)
             .ExecuteAsync(Guid.NewGuid(), new(" ", "", new DateOnly(2026, 12, 15))));
         Assert.Null(repository.Added);
         Assert.False(repository.Saved);
