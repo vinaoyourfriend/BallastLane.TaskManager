@@ -1,92 +1,122 @@
-# Frontend slice handoff for Review 05
+# Handoff: frontend slice (for Review 05)
 
-Developer: Codex. Independent reviewer: Claude Code.
-Date: 2026-11-28.
-Branch: feature/frontend-workspace.
-Baseline: main at 342fb89, including Review 04 approval.
-This is a developer handoff, not a claim of reviewer approval.
+- **Author:** Codex
+- **Reviewer:** Claude Code
+- **Date:** 2026-11-28
+- **Branch:** `feature/frontend-workspace`
+- **Baseline:** `main` at `342fb89`, which includes the Review 04 approval
+
+This is the developer's handoff, not a reviewer approval. The review is [Review 05](review-05.md).
 
 ## Scope delivered
 
-- Account registration, explicit login after registration, and logout.
-- Session restoration on reload and immediate clearing after a protected 401.
-- Task list with status, due date, overdue highlighting, counts, status filters, and search.
-- Create/edit forms with client checks and canonical server field-error mapping.
-- Delete confirmation with a safe cancellation path and failure recovery.
-- Loading, empty, filtered-empty, unavailable-server, and failed-write feedback.
-- Responsive desktop/mobile styling and keyboard-accessible native dialogs.
-- Removal of unused Vite assets and the old health-check client.
-- English setup, architecture, tests, and GenAI notes.
+- **Accounts:**
+  - registration, then an explicit login; registering doesn't sign you in
+  - logout
+- **Session:**
+  - the session is restored on reload
+  - it's cleared immediately when a protected request returns 401
+- **Task list:** status, due date, overdue highlighting, counts, status filters and search.
+- **Forms:** create and edit forms with client-side checks, and server field errors shown next to the matching inputs.
+- **Delete:** a confirmation dialog with a safe way to cancel, and recovery if the delete fails.
+- **States and feedback:**
+  - loading
+  - empty, and empty after filtering
+  - server unavailable
+  - a failed save
+- **Layout:** responsive desktop and mobile styling, and keyboard-accessible native dialogs.
+- **Cleanup:** the unused Vite template files and the old health-check client are removed.
+- **Docs:** English setup, architecture, test and GenAI notes.
 
-The approved backend was not modified.
+The approved backend wasn't modified.
 
-## API contract handling
+## How the API contract is handled
 
-Each write fetches /api/auth/csrf and uses its token only for that write. Tokens are never cached,
-so a write after login/logout obtains one for the new identity. Cookies use same-origin credentials;
-no authentication material is persisted in browser storage.
+- **CSRF:** every write fetches `/api/auth/csrf` and uses that token for that write only. Tokens are never cached, so a write after login or logout gets a token for the new identity.
+- **Credentials:** cookies are sent with same-origin requests. No authentication data is kept in browser storage.
+- **Payloads:** task payloads pick exactly `title`, `description`, `status` and `dueDate`, so `id` or `userId` can't slip in.
+- **Updates:** an update relies on the API's 204 response and applies the same normalized fields to the local row.
+- **Errors:**
+  - Known field errors appear next to their inputs. Unknown and form-level errors, including `body` and `csrfToken`, appear in the alert area.
+  - Inputs keep their values after a failed save.
+- **401s:**
+  - A protected 401 clears the user and task state before the response body is read.
+  - An anonymous 401 from `/me` or a failed login shows the sign-in screen, without an expiry loop.
+- **Dates:**
+  - Due dates are displayed with UTC formatting; whether a task is overdue is decided by the local calendar date.
+  - Past dates are allowed. The form rejects the domain's default-date placeholder and year zero.
 
-Task payloads explicitly select title, description, status, dueDate; id/userId cannot leak through
-structural typing. Update uses the API's 204 response and the same normalized fields to update the
-local row. Registration succeeds without automatically authenticating.
+> **Superseded by Review 05 (M6):** the anonymous `GET /api/auth/me` returned 401, which logged a console error on every signed-out visit. Startup now calls the public `GET /api/auth/session`, which always returns 200.
 
-Known field errors appear by inputs. Unknown/form-level errors, including body and csrfToken,
-appear in the alert area. Inputs retain their values after failed writes. Protected 401 responses
-clear user/task state before reading the response body; expected anonymous /me and invalid login
-401s show account access instead of an expiry loop.
+## Verification
 
-Date-only formatting uses UTC for display, while overdue comparison uses the local calendar date.
-Valid past dates remain supported. The domain's default date sentinel and year zero are rejected
-in the frontend form.
+- **Unit and component tests:** Vitest with Testing Library: 24 tests passed across seven files.
+- **Build:** the TypeScript production build passed, including type checks of the tests and config.
+- **Lint:** finished without warnings.
+- **Browser tests:** Playwright: eight scenarios passed against the real API, on desktop and mobile.
+- **Backend:**
+  - The 93 Release tests passed, and the locked NuGet restore succeeded.
+  - The backend build used by the browser tests had zero warnings and errors.
+- **Visual checks:**
+  - Screenshots of the sign-in screen, the workspace and the dialogs were inspected.
+  - Widths tested: 1440px desktop and 390px mobile, plus horizontal-overflow checks at 1024px and 320px.
+- **Console:** no application warnings or uncaught JavaScript errors in the tested flows.
 
-## Verification completed
+The negative scenarios deliberately trigger 400 and 401 responses, and one injected 503 tests the retry path. These still show as HTTP failures in DevTools. The browser checks exempt only the browser's standard network-error messages; any application warning, runtime error or other console error fails the test.
 
-- Vitest / Testing Library: 24 tests passed across seven files.
-- TypeScript production build passed, including test/config type checks.
-- Lint completed without warnings.
-- Playwright: eight real API scenarios passed across desktop and mobile.
-- Backend regression suite: 93 Release tests passed; locked NuGet restore succeeded.
-- Backend build used by browser tests: zero warnings/errors.
-- Browser screenshots were inspected for account access, workspace, and dialog layouts.
-- Tested 1440px desktop, 390px mobile, and overflow checks at 1024px/320px.
-- No application console warnings or uncaught JavaScript errors in the tested flows.
+> **Corrected by Review 05:** that exemption applied to every test, so it also hid the 401 that a normal signed-out visit produced. The exemptions are now opt-in, one test at a time; see [the Review 05 fixes handoff](review-05-fixes-handoff.md).
 
-Expected 400/401 responses from negative authentication/validation scenarios, plus an intentionally
-injected 503 retry case, remain visible as HTTP failures in DevTools. Browser assertions exempt
-only their standard network-error messages; application warnings, runtime errors, and other console
-errors fail the tests.
+## Behavior covered by tests
 
-## Behavior coverage
+**API client tests:**
+- a fresh CSRF token for every write
+- cookie credentials
+- exact PUT payloads
+- error mapping
+- protected 401s, including responses whose body was interrupted
+- cancellation
+- network and server errors
+- response shape checks
 
-API tests cover fresh tokens, cookie credentials, exact PUT payloads, error mapping, protected
-401s (including interrupted bodies), cancellation, network/server errors, and response guards.
+**Component tests:**
+- registration without auto-login, then sign-in and sign-out
+- expired sessions and retrying a failed connection
+- required fields, length limits after trimming, inline and form-level errors, and keeping values after an error
+- creating and updating tasks
+- delete: confirmation, cancellation and failures
+- overdue dates
+- closing a dialog by clicking its backdrop, safely
 
-Component tests cover registration without auto-login, sign-in/out, expired sessions, connection
-retry, required fields, trimmed lengths, inline/form errors, preserved values, creation/update,
-confirmation/cancellation/deletion failures, overdue dates, and safe backdrop dismissal.
-
-Browser scenarios cover:
-1. Registration/password validation, full task CRUD, reload persistence, deletion confirmation,
-   logout, and login again.
-2. Separate users and cross-user 404, followed by server-side logout and UI session clearing.
-3. Failed task loading and recovery without losing the session.
-4. Demo workspace, search, initial focus, keyboard cycling, Escape/opener restoration,
-   screenshots, and horizontal-overflow checks.
+**Browser scenarios:**
+1. Registration with password validation, full task CRUD, persistence after reload, delete confirmation, logout, and signing in again.
+2. Two separate users, with a 404 across users, followed by a server-side logout that clears the session in the UI.
+3. A failed task load, and recovery without losing the session.
+4. The demo workspace:
+   - search
+   - initial focus and Tab cycling
+   - Escape closing a dialog and returning focus to the button that opened it
+   - screenshots and horizontal-overflow checks
 
 ## TDD and corrections
 
-- Ten API/validation tests failed against the initial stubs, then passed.
-- Six account/form tests failed against the old shell/stub, then passed.
-- Real browser checks exposed missing initial dialog focus and focus escaping at a Tab boundary.
-  Explicit initial focus and wrapping fixed these; Escape and opener restoration were then verified.
-- The retry browser test now holds its injected failure until the user retries, so React StrictMode's
-  development request cycle cannot consume the one-off failure.
-- Three final regressions failed before fixes: click-on-padding dismissal and two interrupted-body
-  cases. All passed afterward. Separate commits retain failing specifications and fixes.
+- **Red, then green:**
+  - Ten API and validation tests failed against the first stubs, then passed.
+  - Six account and form tests failed against the old shell and stubs, then passed.
+- **Real browser checks** found two focus problems:
+  - dialogs didn't set initial focus
+  - Tab could move focus out of a dialog at its first or last control
+
+  Setting focus explicitly and wrapping Tab fixed both, and Escape plus focus return were then verified.
+- **Retry test:** the browser retry test now holds its injected failure until the user retries. Otherwise React StrictMode's double request in development could use up the one-time failure.
+- **Final regressions:** three tests failed before their fixes:
+  - a click on the dialog's padding closed it
+  - two responses with an interrupted body
+
+  All three passed afterwards. The failing tests and the fixes are in separate commits.
 
 ## Reproduce
 
-From the solution root, run the backend:
+From the solution root, start the backend:
 
     dotnet restore --locked-mode
     dotnet run --project src/BallastLane.Api --launch-profile http
@@ -97,26 +127,27 @@ In another terminal:
     npm ci
     npm run dev
 
-Open http://127.0.0.1:5173.
-Demo: demo@ballastlane.test / DemoPassword123!
+Open http://127.0.0.1:5173 and sign in as `demo@ballastlane.test` / `DemoPassword123!`.
 
-For automated checks from frontend:
+Automated checks, from `frontend`:
 
     npm test
     npm run build
     npm run lint
     npm run test:e2e
 
-The browser runner builds/starts its own servers against a temporary SQLite database,
-then cleans up. Windows defaults to installed headless Edge; other platforms need Playwright
-Chromium installed. See frontend/README.md for channel/port overrides.
+The browser test runner:
+- builds and starts its own servers against a temporary SQLite database, and cleans up afterwards
+- uses the installed headless Edge on Windows; other platforms need Playwright's Chromium
+
+See `frontend/README.md` to change the browser channel or ports.
 
 ## Known limits
 
-Production hosting/deployment and presentation are pending. No production deployment was performed.
-Screen selection is driven by session state rather than URL routes; there are no deep links.
-Search/filtering is local to the loaded list, appropriate for this exercise's unpaginated API.
-Native date picker appearance follows the browser locale.
-Optional backend nits remain listed in next-steps.md.
+- **Not done yet:** production hosting, deployment and the presentation.
+- **No URL routes:** the screen shown depends on the session state, so there are no deep links.
+- **Search:** search and filters work on the loaded list, which suits this exercise's unpaginated API.
+- **Date picker:** the native date picker looks different depending on the browser locale.
+- **Backend nits:** the optional ones are still listed in `docs/next-steps.md`.
 
-Please review this frontend slice before merging it into main.
+Please review this frontend slice before it's merged into `main`.
