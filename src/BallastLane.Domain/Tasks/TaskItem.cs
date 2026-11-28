@@ -1,6 +1,6 @@
 namespace BallastLane.Domain.Tasks;
 
-public enum WorkItemStatus { ToDo, InProgress, Done }
+public enum TaskItemStatus { ToDo, InProgress, Done }
 
 public sealed class TaskItem
 {
@@ -8,7 +8,7 @@ public sealed class TaskItem
     public Guid UserId { get; private set; }
     public string Title { get; private set; } = string.Empty;
     public string Description { get; private set; } = string.Empty;
-    public WorkItemStatus Status { get; private set; }
+    public TaskItemStatus Status { get; private set; }
     public DateOnly DueDate { get; private set; }
 
     private TaskItem() { }
@@ -18,11 +18,11 @@ public sealed class TaskItem
         if (userId == Guid.Empty)
             throw new ArgumentException("A user is required.", nameof(userId));
         var item = new TaskItem { Id = Guid.NewGuid(), UserId = userId };
-        item.Update(title, description, WorkItemStatus.ToDo, dueDate);
+        item.Update(title, description, TaskItemStatus.ToDo, dueDate);
         return item;
     }
 
-    public void Update(string title, string description, WorkItemStatus status, DateOnly dueDate)
+    public void Update(string title, string description, TaskItemStatus status, DateOnly dueDate)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
         ArgumentNullException.ThrowIfNull(description);
