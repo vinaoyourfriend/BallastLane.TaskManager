@@ -20,8 +20,7 @@ public sealed class AccountService(UserManager<AppUser> users, SignInManager<App
         {
             result = await users.CreateAsync(user, password);
         }
-        catch (DbUpdateException error) when (error.InnerException is SqliteException
-        { SqliteErrorCode: 19, SqliteExtendedErrorCode: 2067 })
+        catch (DbUpdateException error) when (IsUniqueViolation(error))
         {
             return DuplicateEmail();
         }
@@ -65,6 +64,9 @@ public sealed class AccountService(UserManager<AppUser> users, SignInManager<App
         }
         await signIn.SignOutAsync();
     }
+
+    private static bool IsUniqueViolation(DbUpdateException error)
+        => error.InnerException is SqliteException { SqliteErrorCode: 19, SqliteExtendedErrorCode: 2067 };
 
     private static RegistrationResult DuplicateEmail()
         => new(null, true, new Dictionary<string, string[]> { ["email"] = ["This email is already registered."] });
