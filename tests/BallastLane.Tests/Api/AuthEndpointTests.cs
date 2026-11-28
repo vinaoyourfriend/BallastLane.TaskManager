@@ -18,7 +18,7 @@ public class AuthEndpointTests(ApiFactory factory) : IClassFixture<ApiFactory>
         using var registration = await client.SendJsonAsync(HttpMethod.Post, "/api/auth/register",
             new { email, password = ApiClientExtensions.Password });
         Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
-        Assert.Equal("/api/auth/me", registration.Headers.Location?.OriginalString);
+        Assert.Null(registration.Headers.Location);
         var account = await registration.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(email, account.GetProperty("email").GetString());
         Assert.False(account.TryGetProperty("passwordHash", out _));
