@@ -49,11 +49,18 @@ export function createApiClient(options: { fetch?: typeof fetch; onUnauthorized?
       if (typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError') throw error
       throw new ApiError(0, 'Unable to reach the server. Please try again.')
     }
+    if (response.status === 401) {
+      if (protectedRequest) options.onUnauthorized?.()
+      throw new ApiError(401, errorMessage(401))
+    }
+    let text: string
+    try { text = await response.text() } catch (error) {
+      if (typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError') throw error
+      throw new ApiError(0, 'Unable to reach the server. Please try again.')
+    }
     let data: unknown
-    const text = await response.text()
     try { data = text ? JSON.parse(text) : undefined } catch { data = undefined }
     if (!response.ok) {
-      if (response.status === 401 && protectedRequest) options.onUnauthorized?.()
       const errors: FieldErrors = record(data) && record(data.errors)
         ? Object.fromEntries(Object.entries(data.errors).filter((entry): entry is [string, string[]] =>
           Array.isArray(entry[1]) && entry[1].every(value => typeof value === 'string')))

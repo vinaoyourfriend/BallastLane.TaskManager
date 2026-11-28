@@ -29,7 +29,12 @@ export function Modal({ title, subtitle, busy, onClose, children }: {
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
     }}
     onCancel={event => { event.preventDefault(); if (!busy) onClose() }}
-    onClick={event => { if (event.target === event.currentTarget && !busy) onClose() }}>
+    onClick={event => {
+      if (event.target !== event.currentTarget || busy) return
+      const bounds = event.currentTarget.getBoundingClientRect()
+      if (event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom) onClose()
+    }}>
     <div className="modal-heading"><div><p className="eyebrow">YOUR WORKSPACE</p>
       <h2 id={titleId}>{title}</h2>{subtitle && <p className="muted">{subtitle}</p>}</div>
       <button className="icon-button" type="button" aria-label="Close dialog" disabled={busy} onClick={onClose}>

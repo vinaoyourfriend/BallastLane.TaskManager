@@ -149,6 +149,10 @@ test('renders the demo workspace and keyboard-accessible dialog without horizont
   const width = info.project.name === 'mobile' ? 320 : 1024
   await page.setViewportSize({ width, height: 900 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await opener.click()
+  expect(await page.getByRole('dialog').evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
+  await page.screenshot({ path: info.outputPath('narrow-dialog.png'), fullPage: false })
+  await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Delete task: Send the project walkthrough', exact: true }).click()
   await page.getByRole('button', { name: 'Delete task', exact: true }).click()
   await expect(page.getByRole('article', { name: 'Send the project walkthrough', exact: true })).toHaveCount(0)
