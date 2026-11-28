@@ -1,31 +1,35 @@
-import { useEffect, useState } from 'react'
-import { getHealth } from './api/health'
+import { useEffect, useMemo, useState } from 'react'
+import { ApiError, createApiClient } from './api/client'
+import type { User } from './api/types'
+import { AuthScreen } from './auth/AuthScreen'
+import { Brand } from './components/Brand'
+import { Workspace } from './tasks/Workspace'
 import './App.css'
 
-function App() {
-  const [status, setStatus] = useState('Connecting to API...')
+export default function App() {
+  const [user, setUser] = useState<User | null>(null)
+  const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const api = useMemo(() => createApiClient({ onUnauthorized: () => {
+    setUser(null); setNotice('Your session has expired. Sign in again.')
+  } }), [])
   useEffect(() => {
     const controller = new AbortController()
-    getHealth(controller.signal)
-      .then(() => setStatus('API connected'))
-      .catch(() => {
-        if (!controller.signal.aborted) setStatus('API unavailable. Start the backend and retry.')
-      })
+    api.me(controller.signal).then(result => {
+      if (!controller.signal.aborted) { setUser(result); setPhase('ready') }
+    }).catch(error => {
+      if (controller.signal.aborted) return
+      if (error instanceof ApiError && error.status === 401) { setUser(null); setPhase('ready') }
+      else { setError(error instanceof Error ? error.message : 'Unable to load your workspace.'); setPhase('error') }
+    })
     return () => controller.abort()
-  }, [])
-
-  return (
-    <main>
-      <p className="eyebrow">BALLAST LANE / TECHNICAL EXERCISE</p>
-      <h1>A clear place for your tasks.</h1>
-      <p className="intro">Task Manager is taking shape. This is the initial application shell.</p>
-      <section className="status-card" aria-labelledby="status-title">
-        <h2 id="status-title">Application status</h2>
-        <p role="status">{status}</p>
-        <p>Next: account registration, sign-in, and your task workspace.</p>
-      </section>
-    </main>
-  )
+  }, [api, attempt])
+  if (phase !== 'ready') return <main className="session-screen"><Brand />
+    {phase === 'loading' ? <p className="session-loading" role="status"><span className="spinner" />Opening your workspace...</p>
+      : <section className="connection-error"><h1>Let us try that again.</h1><p className="error-banner" role="alert">{error}</p>
+        <button className="button primary" onClick={() => { setPhase('loading'); setError(''); setAttempt(value => value + 1) }}>Try again</button></section>}</main>
+  if (!user) return <AuthScreen api={api} notice={notice} onAuthenticated={account => { setUser(account); setNotice('') }} />
+  return <Workspace key={user.id} api={api} user={user} onSignedOut={() => { setUser(null); setNotice('You have signed out.') }} />
 }
-
-export default App
