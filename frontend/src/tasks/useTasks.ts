@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ApiError } from '../api/client'
 import type { ApiClient, TaskItem, TaskWrite } from '../api/types'
 import { submissionError } from '../forms'
 
@@ -49,7 +50,11 @@ export function useTasks(api: ApiClient) {
   }
 
   async function remove(id: string) {
-    await api.deleteTask(id)
+    try {
+      await api.deleteTask(id)
+    } catch (error) {
+      if (!(error instanceof ApiError) || error.status !== 404) throw error
+    }
     setTasks((previous) => previous.filter((task) => task.id !== id))
   }
 
