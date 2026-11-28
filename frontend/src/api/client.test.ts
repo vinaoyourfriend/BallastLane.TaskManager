@@ -43,7 +43,7 @@ describe('API client', () => {
 
   it('clears the session on a protected 401, including a failed csrf request', async () => {
     const expired = vi.fn()
-    const transport = vi.fn<typeof fetch>().mockResolvedValue(json({}, 401))
+    const transport = vi.fn<typeof fetch>().mockImplementation(async () => json({}, 401))
     const api = createApiClient({ fetch: transport, onUnauthorized: expired })
     await expect(api.listTasks()).rejects.toMatchObject({ status: 401 })
     await expect(api.createTask(task)).rejects.toMatchObject({ status: 401 })
