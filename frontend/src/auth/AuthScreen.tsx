@@ -49,7 +49,7 @@ export function AuthScreen({ api, onAuthenticated, notice }: {
     <aside className="auth-story"><Brand /><div className="story-copy">
       <span className="story-kicker"><span /> A LITTLE CLARITY, EVERY DAY</span>
       <p className="auth-headline">Your day.<br />{' '}A little clearer.</p>
-      <p className="story-description">A thoughtful space for the things you need to do.<br className="desktop-break" />
+      <p className="story-description">A thoughtful space for the things you need to do.<br className="desktop-break" />{' '}
         Less keeping track. More moving forward.</p>
       <div className="story-preview" aria-hidden="true">
         <div className="preview-caption">A GOOD DAY STARTS HERE <span>03</span></div>

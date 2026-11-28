@@ -8,7 +8,7 @@ describe('task form validation', () => {
     expect(validateTask({ ...valid, title: '  ', dueDate: '' })).toMatchObject({
       title: expect.any(Array), dueDate: expect.any(Array),
     })
-    for (const dueDate of ['0001-01-01', '2026-02-30', '2026-12-15T12:00:00Z']) {
+    for (const dueDate of ['0000-01-01', '0001-01-01', '2026-02-30', '2026-12-15T12:00:00Z']) {
       expect(validateTask({ ...valid, dueDate })).toHaveProperty('dueDate')
     }
   })

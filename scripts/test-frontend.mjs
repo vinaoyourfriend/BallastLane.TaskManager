@@ -62,10 +62,10 @@ try {
   }, true)
   await ready(webUrl)
   console.log('Running browser tests with an isolated temporary database...')
-  const run = launch(process.execPath, [path.join(frontend, 'node_modules', '@playwright', 'test', 'cli.js'), 'test', ...process.argv.slice(2)], frontend, {
-    ...process.env, E2E_BASE_URL: webUrl,
-    ...(process.platform === 'win32' && !process.env.PLAYWRIGHT_CHANNEL ? { PLAYWRIGHT_CHANNEL: 'msedge' } : {}),
-  })
+  const testEnvironment = { ...process.env, E2E_BASE_URL: webUrl, FORCE_COLOR: '0',
+    ...(process.platform === 'win32' && !process.env.PLAYWRIGHT_CHANNEL ? { PLAYWRIGHT_CHANNEL: 'msedge' } : {}) }
+  delete testEnvironment.NO_COLOR
+  const run = launch(process.execPath, [path.join(frontend, 'node_modules', '@playwright', 'test', 'cli.js'), 'test', ...process.argv.slice(2)], frontend, testEnvironment)
   process.exitCode = await run.exited
 } catch (error) {
   console.error(error)

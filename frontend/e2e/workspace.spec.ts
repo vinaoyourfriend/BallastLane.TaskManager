@@ -142,7 +142,7 @@ test('renders the demo workspace and keyboard-accessible dialog without horizont
     await page.keyboard.press('Tab')
     expect(await page.evaluate(() => document.querySelector('dialog')?.contains(document.activeElement))).toBe(true)
   }
-  await page.screenshot({ path: info.outputPath('task-dialog.png'), fullPage: true })
+  await page.screenshot({ path: info.outputPath('task-dialog.png'), fullPage: false })
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(opener).toBeFocused()

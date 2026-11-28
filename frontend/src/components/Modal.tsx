@@ -17,7 +17,17 @@ export function Modal({ title, subtitle, busy, onClose, children }: {
       if (opener instanceof HTMLElement && opener.isConnected && !element?.contains(opener)) opener.focus()
     }
   }, [])
-  return <dialog className="modal" ref={dialog} aria-labelledby={titleId}
+  return <dialog className="modal" ref={dialog} aria-labelledby={titleId} tabIndex={-1}
+    onKeyDown={event => {
+      if (event.key !== 'Tab') return
+      const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled)'))
+      if (!controls.length) { event.preventDefault(); event.currentTarget.focus(); return }
+      const first = controls[0]
+      const last = controls[controls.length - 1]
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
+    }}
     onCancel={event => { event.preventDefault(); if (!busy) onClose() }}
     onClick={event => { if (event.target === event.currentTarget && !busy) onClose() }}>
     <div className="modal-heading"><div><p className="eyebrow">YOUR WORKSPACE</p>
