@@ -40,7 +40,7 @@ public sealed class AuthController(IAccountService accounts, IAntiforgery antifo
     public async Task<IActionResult> Register(CredentialsRequest request, CancellationToken cancellationToken)
     {
         var result = await accounts.RegisterAsync(request.Email!, request.Password!, cancellationToken);
-        if (result.User is not null) return Created("/api/auth/me", result.User);
+        if (result.User is not null) return StatusCode(StatusCodes.Status201Created, result.User);
         var status = result.Duplicate ? StatusCodes.Status409Conflict : StatusCodes.Status400BadRequest;
         return StatusCode(status, ValidationProblems.Create(HttpContext, result.Errors, status));
     }

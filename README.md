@@ -120,7 +120,8 @@ With the backend running, open another terminal:
     npm run dev
 
 Open http://127.0.0.1:5173 and sign in with the demo credentials, or register a new account.
-Registration returns to sign-in without automatically opening a session.
+Registration returns 201 with the created user and no Location header. It returns to sign-in
+without automatically opening a session.
 Vite proxies /api to the backend; no cross-origin cookie configuration is needed.
 
 The workspace supports task creation, editing, deletion with confirmation, status/search filters,
