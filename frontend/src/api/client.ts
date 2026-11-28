@@ -86,6 +86,7 @@ export function createApiClient(options: { fetch?: typeof fetch; onUnauthorized?
   }
   const credentials = (input: Credentials) => ({ email: input.email.trim(), password: input.password })
   return {
+    session: async signal => { void signal; throw new Error('Not implemented') },
     me: async signal => checked(await request('/api/auth/me', { signal }, false), isUser),
     login: async input => checked(await write('POST', '/api/auth/login', credentials(input), false), isUser),
     register: async input => checked(await write('POST', '/api/auth/register', credentials(input), false), isUser),

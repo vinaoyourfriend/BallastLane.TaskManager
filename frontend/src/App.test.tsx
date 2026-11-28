@@ -8,7 +8,7 @@ function backend(loginFails = false) {
   const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status })
   const transport = vi.fn<typeof fetch>().mockImplementation(async (url, options) => {
     if (url === '/api/auth/csrf') return json({ requestToken: 'fresh-token' })
-    if (url === '/api/auth/me') return json({}, 401)
+    if (url === '/api/auth/session') return json({ authenticated: false })
     if (url === '/api/auth/register') return json({ id: '1', email: 'new@example.test' }, 201)
     if (url === '/api/auth/login') {
       if (loginFails) return json({}, 401)
@@ -31,6 +31,7 @@ it('registers without auto-login, then signs in and signs out', async () => {
   const user = userEvent.setup()
   render(<App />)
   await screen.findByRole('heading', { name: 'Welcome back.' })
+  expect(transport.mock.calls[0][0]).toBe('/api/auth/session')
   await user.click(screen.getByRole('button', { name: 'Create an account' }))
   await user.type(screen.getByLabelText('Email'), 'new@example.test')
   await user.type(screen.getByLabelText('Password'), 'Password123!')
@@ -82,7 +83,7 @@ it('offers retry when the initial session check cannot reach the server', async 
   const user = userEvent.setup()
   render(<App />)
   expect(await screen.findByRole('alert')).toHaveTextContent('reach the server')
-  transport.mockResolvedValue(new Response('{}', { status: 401 }))
+  transport.mockResolvedValue(new Response(JSON.stringify({ authenticated: false }), { status: 200 }))
   await user.click(screen.getByRole('button', { name: 'Try again' }))
   await waitFor(() => expect(screen.getByRole('heading', { name: 'Welcome back.' })).toBeVisible())
 })

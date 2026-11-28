@@ -6,6 +6,7 @@ export type FieldErrors = Record<string, string[]>
 export type TaskWrite = { title: string; description: string; status: TaskStatus; dueDate: string }
 export type TaskItem = TaskWrite & { id: string }
 export type ApiClient = {
+  session: (signal?: AbortSignal) => Promise<User | null>
   me: (signal?: AbortSignal) => Promise<User>
   login: (input: Credentials) => Promise<User>
   register: (input: Credentials) => Promise<User>

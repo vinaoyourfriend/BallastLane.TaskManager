@@ -13,8 +13,12 @@ test.beforeEach(async ({ page }, info) => {
     if (!['warning', 'error'].includes(message.type())) return
     // Expected negative HTTP responses remain visible in DevTools. Do not suppress application warnings/errors.
     const expected = message.text().match(/^Failed to load resource: the server responded with a status of (\d+)/)
-    const allowed = info.title.includes('recovers') ? ['400', '401', '503'] : ['400', '401']
-    if (expected && allowed.includes(expected[1])) return
+    const allowed = [
+      ...(info.tags.includes('@negative-400') ? ['400'] : []),
+      ...(info.tags.includes('@negative-401') ? ['401'] : []),
+      ...(info.tags.includes('@negative-503') ? ['503'] : []),
+    ]
+    if (message.type() === 'error' && expected && allowed.includes(expected[1])) return
     messages.push(message.type() + ': ' + message.text())
   })
 })
@@ -46,16 +50,13 @@ async function createTask(page: Page, title: string) {
   await expect(page.getByRole('article', { name: title, exact: true })).toBeVisible()
 }
 
-test('registers, validates, persists task CRUD, confirms deletion, and signs out', async ({ page }, info) => {
+test('happy path: opens anonymously, registers, signs in, completes CRUD and signs out with a clean console', async ({ page }, info) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible()
   await page.screenshot({ path: info.outputPath('sign-in.png'), fullPage: true })
   await page.getByRole('button', { name: 'Create an account' }).click()
   const email = 'browser-' + randomUUID() + '@example.test'
   await page.getByLabel('Email', { exact: true }).fill(email)
-  await page.getByLabel('Password', { exact: true }).fill('alllowercasepassword')
-  await page.getByRole('button', { name: 'Create account', exact: true }).click()
-  await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('aria-invalid', 'true')
   await page.getByLabel('Password', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Create account', exact: true }).click()
   await expect(page.getByText('Account created. Sign in to open your workspace.')).toBeVisible()
@@ -89,7 +90,7 @@ test('registers, validates, persists task CRUD, confirms deletion, and signs out
   await expect(page.getByText('A little space to get started.')).toBeVisible()
 })
 
-test('isolates users and clears the workspace after server-side logout', async ({ page, browser, baseURL }) => {
+test('negative: isolates users and clears an expired session (expected HTTP 401)', { tag: '@negative-401' }, async ({ page, browser, baseURL }) => {
   await register(page)
   const response = page.waitForResponse(response => response.url().endsWith('/api/tasks') && response.request().method() === 'POST')
   await createTask(page, 'Private task')
@@ -111,7 +112,7 @@ test('isolates users and clears the workspace after server-side logout', async (
   await expect(page.getByRole('article')).toHaveCount(0)
 })
 
-test('recovers from a failed task request without losing the session', async ({ page }) => {
+test('negative: recovers from task loading failure (expected HTTP 503)', { tag: '@negative-503' }, async ({ page }) => {
   let allowRecovery = false
   await page.route('**/api/tasks', async route => {
     if (!allowRecovery && route.request().method() === 'GET') {
@@ -156,4 +157,26 @@ test('renders the demo workspace and keyboard-accessible dialog without horizont
   await page.getByRole('button', { name: 'Delete task: Send the project walkthrough', exact: true }).click()
   await page.getByRole('button', { name: 'Delete task', exact: true }).click()
   await expect(page.getByRole('article', { name: 'Send the project walkthrough', exact: true })).toHaveCount(0)
+})
+
+test('negative: wrong password feedback then successful login (expected HTTP 401)', { tag: '@negative-401' }, async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Email', { exact: true }).fill('demo@ballastlane.test')
+  await page.getByLabel('Password', { exact: true }).fill('WrongPassword123!')
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('email or password is incorrect')
+  await signIn(page, 'demo@ballastlane.test', 'DemoPassword123!')
+})
+
+test('negative: registration password policy feedback (expected HTTP 400)', { tag: '@negative-400' }, async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Create an account' }).click()
+  await page.getByLabel('Email', { exact: true }).fill('browser-' + randomUUID() + '@example.test')
+  await page.getByLabel('Password', { exact: true }).fill('alllowercasepassword')
+  await page.getByRole('button', { name: 'Create account', exact: true }).click()
+  await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('aria-invalid', 'true')
+  await expect(page.getByRole('alert')).toBeVisible()
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByRole('button', { name: 'Create account', exact: true }).click()
+  await expect(page.getByText('Account created. Sign in to open your workspace.')).toBeVisible()
 })

@@ -8,7 +8,7 @@ import { TaskList } from './TaskList'
 
 function client(items: TaskItem[] = []): ApiClient {
   return {
-    me: vi.fn(), login: vi.fn(), register: vi.fn(), logout: vi.fn().mockResolvedValue(undefined),
+    session: vi.fn(), me: vi.fn(), login: vi.fn(), register: vi.fn(), logout: vi.fn().mockResolvedValue(undefined),
     listTasks: vi.fn().mockResolvedValue(items),
     createTask: vi.fn().mockImplementation(async (input: TaskWrite) => ({ id: 'new-task', ...input })),
     updateTask: vi.fn().mockResolvedValue(undefined), deleteTask: vi.fn().mockResolvedValue(undefined),
