@@ -129,6 +129,10 @@ The readability work is a separate behavior-preserving commit: Prettier (100 col
 quotes, no semicolons), extracted useTasks state logic, and TaskToolbar. Credential validation
 was moved into auth and task statuses now have a single shared definition.
 
+Final verification: 96 backend Release tests, 25 frontend tests, build, lint, formatting, and
+12 browser scenarios passed. A fresh local clone also passed locked restore, tool restore,
+npm ci, frontend checks, and the complete browser suite without tracked-file changes.
+
 ## Concrete defect-to-test examples for the presentation
 
 | Review finding | Generated defect or missing edge case | Correction and validation |

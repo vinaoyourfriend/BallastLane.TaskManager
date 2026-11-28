@@ -22,7 +22,7 @@ This is a developer handoff, not a claim of independent approval.
   including an honest explanation of the earlier console-filter blind spot.
 - S14: optional single-command hosting deferred; the README leads with both terminal commands.
 
-## Verification so far
+## Verification
 
 - Before M6: three new backend tests failed; nine frontend tests failed; both strict happy-path
   browser tests failed on the real anonymous 401 console error.
@@ -31,8 +31,14 @@ This is a developer handoff, not a claim of independent approval.
 - After S13: 96 Release backend tests and 25 frontend tests passed.
 - Frontend build, lint, and format:check passed.
 
-Fresh-clone setup verification is the final check before pushing this handoff. Its outcome will
-be recorded below when complete.
+Fresh local clone at a02a2ee: locked .NET restore, local tool restore, npm ci, 25 frontend tests,
+TypeScript build, lint, format:check, and all 12 real API browser scenarios passed. The clone's
+working tree remained clean. Frontend LF attributes were verified by format:check after checkout.
+The browser runner stopped its servers and removed its temporary database after the run.
+
+Happy-path desktop/mobile scenarios now record zero console warnings/errors with no status-code
+allowances. Wrong-password, registration-policy, expiry, and service-failure checks are separate
+named negative tests. No schema migration or production deployment was required.
 
 ## Reproduce
 
