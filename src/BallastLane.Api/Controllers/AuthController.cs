@@ -1,0 +1,57 @@
+using BallastLane.Api.Contracts;
+using BallastLane.Api.Security;
+using BallastLane.Application.Accounts;
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace BallastLane.Api.Controllers;
+
+[ApiController]
+[Route("api/auth")]
+public sealed class AuthController(IAccountService accounts, IAntiforgery antiforgery) : ControllerBase
+{
+    [AllowAnonymous]
+    [HttpGet("csrf")]
+    public IActionResult Csrf()
+    {
+        var tokens = antiforgery.GetAndStoreTokens(HttpContext);
+        return Ok(new { tokens.RequestToken });
+    }
+
+    [AllowAnonymous]
+    [HttpPost("register")]
+    public async Task<IActionResult> Register(CredentialsRequest request, CancellationToken cancellationToken)
+    {
+        var result = await accounts.RegisterAsync(request.Email!, request.Password!, cancellationToken);
+        if (result.User is not null) return Created("/api/auth/me", result.User);
+        return new ObjectResult(new ValidationProblemDetails(result.Errors)
+        {
+            Status = result.Duplicate ? StatusCodes.Status409Conflict : StatusCodes.Status400BadRequest
+        }) { StatusCode = result.Duplicate ? StatusCodes.Status409Conflict : StatusCodes.Status400BadRequest };
+    }
+
+    [AllowAnonymous]
+    [HttpPost("login")]
+    public async Task<IActionResult> Login(CredentialsRequest request, CancellationToken cancellationToken)
+    {
+        var user = await accounts.LoginAsync(request.Email!, request.Password!, cancellationToken);
+        return user is null ? Unauthorized() : Ok(user);
+    }
+
+    [Authorize]
+    [HttpGet("me")]
+    public async Task<IActionResult> Me(CancellationToken cancellationToken)
+    {
+        var user = await accounts.GetAsync(CurrentUser.GetId(User), cancellationToken);
+        return user is null ? Unauthorized() : Ok(user);
+    }
+
+    [Authorize]
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout(CancellationToken cancellationToken)
+    {
+        await accounts.LogoutAsync(CurrentUser.GetId(User), cancellationToken);
+        return NoContent();
+    }
+}
