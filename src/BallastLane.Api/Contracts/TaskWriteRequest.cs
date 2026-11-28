@@ -5,11 +5,11 @@ namespace BallastLane.Api.Contracts;
 
 public sealed class TaskWriteRequest
 {
-    [Required]
+    [Required(ErrorMessage = "Title is required.")]
     public string? Title { get; init; }
     public string? Description { get; init; }
-    [Required]
+    [Required(ErrorMessage = "Status is required.")]
     public TaskItemStatus? Status { get; init; }
-    [Required]
+    [Required(ErrorMessage = "Due date is required.")]
     public DateOnly? DueDate { get; init; }
 }
