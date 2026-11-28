@@ -24,7 +24,8 @@ The trail is the evidence for the exercise's GenAI criterion: how AI-generated c
 | 9 | [Review 05 fixes handoff](review-05-fixes-handoff.md) | Codex: session endpoint, stricter console checks, refactor | — |
 | 10 | [Review 06](review-06.md) | Final code review and a fresh-clone check | Approved |
 | 11 | [Review 07](review-07.md) | Whole-codebase audit: security, correctness and cleanup passes | Still approved; 3 Should (S15–S17) |
-| 12 | [Review 07 fixes handoff](review-07-fixes-handoff.md) | Codex: email punctuation, stale deletion, readability and formatting | Awaiting Review 08 |
+| 12 | [Review 07 fixes handoff](review-07-fixes-handoff.md) | Codex: email punctuation, stale deletion, readability and formatting | — |
+| 13 | [Review 08](review-08.md) | Review 07 fixes re-verified, with live API probing | Approved |
 
 ## Conventions
 
