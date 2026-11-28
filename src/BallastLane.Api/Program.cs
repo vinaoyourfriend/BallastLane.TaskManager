@@ -1,8 +1,11 @@
 using System.Text.Json.Serialization;
 using BallastLane.Api.Errors;
+using BallastLane.Api.OpenApi;
 using BallastLane.Api.Security;
 using BallastLane.Application;
 using BallastLane.Infrastructure;
+using BallastLane.Infrastructure.Persistence;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddApplication();
@@ -22,6 +25,7 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
         ? CookieSecurePolicy.None : CookieSecurePolicy.Always;
 });
+builder.Services.AddOpenApi(options => options.AddDocumentTransformer<ApiDocumentTransformer>());
 builder.Services.AddAuthorization();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainValidationExceptionHandler>();
@@ -35,6 +39,12 @@ if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("Testing"
 }
 app.UseAuthentication();
 app.UseAuthorization();
+if (app.Environment.IsDevelopment())
+{
+    await app.Services.InitializeDatabaseAsync();
+    app.MapOpenApi();
+    app.MapScalarApiReference(options => options.DisableAgent());
+}
 app.MapControllers();
 app.Run();
 

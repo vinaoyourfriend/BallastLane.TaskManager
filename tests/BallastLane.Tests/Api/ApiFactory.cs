@@ -14,9 +14,16 @@ namespace BallastLane.Tests.Api;
 
 public sealed class ApiFactory : WebApplicationFactory<Program>
 {
+    private readonly bool development;
     private readonly SqliteConnection connection = new("Data Source=:memory:;Foreign Keys=True");
 
-    public ApiFactory() => connection.Open();
+    public ApiFactory() : this(false) { }
+
+    internal ApiFactory(bool development)
+    {
+        this.development = development;
+        connection.Open();
+    }
 
     public HttpClient CreateSession() => CreateClient(new WebApplicationFactoryClientOptions
     {
@@ -26,7 +33,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Testing");
+        builder.UseEnvironment(development ? "Development" : "Testing");
         builder.ConfigureTestServices(services =>
         {
             services.AddDataProtection().UseEphemeralDataProtectionProvider();

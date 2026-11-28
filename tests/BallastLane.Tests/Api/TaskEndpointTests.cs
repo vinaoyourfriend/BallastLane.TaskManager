@@ -152,6 +152,26 @@ public class TaskEndpointTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Empty((await client.GetFromJsonAsync<JsonElement[]>("/api/tasks"))!);
     }
 
+
+    [Fact]
+    public async Task Invalid_update_leaves_the_persisted_task_unchanged()
+    {
+        using var client = factory.CreateSession();
+        await client.RegisterAndLoginAsync();
+        using var created = await client.SendJsonAsync(HttpMethod.Post, "/api/tasks", ApiClientExtensions.ValidTask());
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var route = created.Headers.Location!.PathAndQuery;
+        using var invalid = await client.SendJsonAsync(HttpMethod.Put, route, new
+        {
+            title = new string('x', 201), description = "Changed", status = "Done", dueDate = "2020-01-01"
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        var unchanged = await client.GetFromJsonAsync<JsonElement>(route);
+        Assert.Equal("Demo", unchanged.GetProperty("title").GetString());
+        Assert.Equal("Description", unchanged.GetProperty("description").GetString());
+        Assert.Equal("ToDo", unchanged.GetProperty("status").GetString());
+    }
+
     [Fact]
     public async Task Unknown_task_returns_404_for_read_update_and_delete()
     {

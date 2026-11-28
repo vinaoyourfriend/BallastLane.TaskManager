@@ -114,13 +114,49 @@ public class AuthEndpointTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.Unauthorized, locked.StatusCode);
     }
 
-    [Fact]
-    public async Task Login_requires_csrf_even_before_authentication()
+    [Theory]
+    [InlineData("/api/auth/login")]
+    [InlineData("/api/auth/register")]
+    public async Task Public_writes_require_csrf_even_before_authentication(string route)
     {
         using var client = factory.CreateSession();
-        using var response = await client.SendJsonAsync(HttpMethod.Post, "/api/auth/login",
+        using var response = await client.SendJsonAsync(HttpMethod.Post, route,
             new { email = "someone@example.test", password = ApiClientExtensions.Password }, csrf: false);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+
+    [Fact]
+    public async Task Anonymous_antiforgery_token_cannot_be_reused_after_login()
+    {
+        using var client = factory.CreateSession();
+        var email = await client.RegisterAndLoginAsync();
+        using var logout = await client.SendJsonAsync(HttpMethod.Post, "/api/auth/logout");
+        Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);
+        var token = await client.GetFromJsonAsync<JsonElement>("/api/auth/csrf");
+        using var login = await client.SendJsonAsync(HttpMethod.Post, "/api/auth/login",
+            new { email, password = ApiClientExtensions.Password });
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/tasks")
+        {
+            Content = JsonContent.Create(ApiClientExtensions.ValidTask())
+        };
+        request.Headers.Add("X-CSRF-TOKEN", token.GetProperty("requestToken").GetString());
+        using var response = await client.SendAsync(request);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Logout_requires_a_valid_antiforgery_token()
+    {
+        using var client = factory.CreateSession();
+        await client.RegisterAndLoginAsync();
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/auth/logout");
+        request.Headers.Add("X-CSRF-TOKEN", "invalid-token");
+        using var response = await client.SendAsync(request);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        using var me = await client.GetAsync("/api/auth/me");
+        Assert.Equal(HttpStatusCode.OK, me.StatusCode);
     }
 
     [Fact]

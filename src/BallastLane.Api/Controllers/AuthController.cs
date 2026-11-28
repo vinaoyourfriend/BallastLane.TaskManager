@@ -9,6 +9,8 @@ namespace BallastLane.Api.Controllers;
 
 [ApiController]
 [Route("api/auth")]
+[Tags("Authentication")]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class AuthController(IAccountService accounts, IAntiforgery antiforgery) : ControllerBase
 {
     [AllowAnonymous]
@@ -21,6 +23,9 @@ public sealed class AuthController(IAccountService accounts, IAntiforgery antifo
 
     [AllowAnonymous]
     [HttpPost("register")]
+    [ProducesResponseType(typeof(UserAccount), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Register(CredentialsRequest request, CancellationToken cancellationToken)
     {
         var result = await accounts.RegisterAsync(request.Email!, request.Password!, cancellationToken);
@@ -33,6 +38,8 @@ public sealed class AuthController(IAccountService accounts, IAntiforgery antifo
 
     [AllowAnonymous]
     [HttpPost("login")]
+    [ProducesResponseType(typeof(UserAccount), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Login(CredentialsRequest request, CancellationToken cancellationToken)
     {
         var user = await accounts.LoginAsync(request.Email!, request.Password!, cancellationToken);
@@ -41,6 +48,8 @@ public sealed class AuthController(IAccountService accounts, IAntiforgery antifo
 
     [Authorize]
     [HttpGet("me")]
+    [ProducesResponseType(typeof(UserAccount), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Me(CancellationToken cancellationToken)
     {
         var user = await accounts.GetAsync(CurrentUser.GetId(User), cancellationToken);
@@ -49,6 +58,8 @@ public sealed class AuthController(IAccountService accounts, IAntiforgery antifo
 
     [Authorize]
     [HttpPost("logout")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Logout(CancellationToken cancellationToken)
     {
         await accounts.LogoutAsync(CurrentUser.GetId(User), cancellationToken);

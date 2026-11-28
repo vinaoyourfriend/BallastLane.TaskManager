@@ -9,6 +9,8 @@ namespace BallastLane.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/tasks")]
+[Tags("Tasks")]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class TasksController(CreateTask create, ListTasks list, GetTask get,
     UpdateTask update, DeleteTask delete) : ControllerBase
 {
@@ -25,6 +27,8 @@ public sealed class TasksController(CreateTask create, ListTasks list, GetTask g
     }
 
     [HttpPost]
+    [ProducesResponseType(typeof(TaskResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<TaskResponse>> Create(TaskWriteRequest request, CancellationToken cancellationToken)
     {
         var task = await create.ExecuteAsync(CurrentUser.GetId(User),
@@ -34,6 +38,9 @@ public sealed class TasksController(CreateTask create, ListTasks list, GetTask g
     }
 
     [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Update(Guid id, TaskWriteRequest request, CancellationToken cancellationToken)
     {
         if (id == Guid.Empty) return InvalidId();
@@ -44,6 +51,8 @@ public sealed class TasksController(CreateTask create, ListTasks list, GetTask g
     }
 
     [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         if (id == Guid.Empty) return InvalidId();

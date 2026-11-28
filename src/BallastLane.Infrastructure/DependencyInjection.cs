@@ -19,6 +19,7 @@ public static class DependencyInjection
             configuration.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException("DefaultConnection is required.")));
         services.AddScoped<ITaskRepository, TaskRepository>();
+        services.AddScoped<DevelopmentDataSeeder>();
         services.AddScoped<IAccountService, AccountService>();
         services.AddIdentity<AppUser, IdentityRole<Guid>>(options =>
         {

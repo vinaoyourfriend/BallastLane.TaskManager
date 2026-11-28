@@ -74,6 +74,28 @@ public class TaskRepositoryTests : IAsyncLifetime
         await Assert.ThrowsAsync<DbUpdateException>(() => repository.SaveChangesAsync());
     }
 
+
+    [Fact]
+    public async Task Mutations_are_not_persisted_until_the_application_commits()
+    {
+        var repository = new TaskRepository(database);
+        var task = TaskItem.Create(owner, "Original", "", new DateOnly(2026, 12, 15));
+        await using var observer = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+            .UseSqlite(connection).Options);
+        await repository.AddAsync(task);
+        Assert.False(await observer.Tasks.AnyAsync());
+        await repository.SaveChangesAsync();
+        task.Update("Changed", "", TaskItemStatus.Done, task.DueDate);
+        repository.Update(task);
+        Assert.Equal("Original", (await observer.Tasks.AsNoTracking().SingleAsync()).Title);
+        await repository.SaveChangesAsync();
+        Assert.Equal("Changed", (await observer.Tasks.AsNoTracking().SingleAsync()).Title);
+        repository.Remove(task);
+        Assert.True(await observer.Tasks.AnyAsync());
+        await repository.SaveChangesAsync();
+        Assert.False(await observer.Tasks.AnyAsync());
+    }
+
     public async Task DisposeAsync()
     {
         await database.DisposeAsync();
