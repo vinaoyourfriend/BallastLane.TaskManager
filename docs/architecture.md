@@ -103,6 +103,33 @@ and uses ephemeral data-protection keys. Demo data is skipped unless explicitly 
 The file lifecycle test migrates repeatedly, closes/reopens its own temporary database,
 checks persistence, and deletes only its temporary files.
 
+## Frontend
+
+App owns in-memory session state and checks /api/auth/me at startup. AuthScreen handles account
+forms; Workspace owns task loading/filtering and mutations. Account access and workspace are
+state-driven screens without deep links or a routing dependency.
+The typed API client handles transport/response guards, fresh antiforgery tokens, protected 401s,
+canonical field errors, and interrupted network responses. It does not cache tokens or persist
+authentication material in browser storage. Login and startup anonymous 401s are expected;
+protected 401s clear the task workspace immediately.
+
+Task forms whitelist exactly title/description/status/dueDate, normalize strings like Domain,
+retain input on failure, and focus the first invalid field. Date-only formatting avoids timezone
+shifts, and overdue comparisons use the local day. Search and status filters operate locally on
+the API's unpaginated list. Updates use normalized input following a successful 204 response.
+
+Native dialogs provide an inert background; explicit focus management handles initial focus,
+Tab wrapping, Escape, opener restoration, and backdrop-only dismissal. Busy writes prevent closing.
+System fonts, CSS, and small code-native icons avoid external asset/font requests.
+Unused Vite assets and the obsolete frontend health-check client have been removed.
+
+Vitest/Testing Library cover transport, auth flow, validation/forms, task state, dates, and dialogs.
+The Playwright runner builds the unchanged backend, starts isolated local servers and a temporary
+SQLite file, runs desktop/mobile flows through the real Vite proxy, then removes its own database.
+It uses a fresh headless browser context, never the user's normal browser profile.
+Console checks fail application warnings/errors while allowing expected network messages for
+negative authentication/validation and intentionally injected failure scenarios.
+
 ## API reference
 
 The root README contains the implemented route/status table.

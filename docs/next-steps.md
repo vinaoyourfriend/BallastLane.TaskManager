@@ -1,26 +1,26 @@
 # Next steps
 
-## Backend checkpoint: Review 03 follow-up ready for Review 04
+## Frontend checkpoint: ready for Review 05
 
-Domain validation fixes, explicit commit boundaries, task use cases, cookie authentication,
-antiforgery, HTTP CRUD, isolated tests, migration, Development seed, and API reference are implemented.
-Review 03 approved the backend. The S7-S11 follow-up plus N9/N11 is implemented; see
-review-03-fixes-handoff.md in docs/reviews for validation-contract changes and verification.
-This follow-up contains backend fixes only; frontend CRUD has not started.
+Review 04 approved the backend, which was merged into main with the review.
+The frontend slice now includes registration/login/logout, task list, create/edit forms,
+delete confirmation, field errors, session expiry, loading/empty/error states, status/search
+filters, and responsive layouts.
 
-## Next work
+Vitest/Testing Library and real API desktop/mobile browser scenarios are implemented.
+Unused Vite template assets were removed (N4).
 
-1. **Claude Review 04.** Review fix/backend-review-03 before frontend CRUD.
-   Resolve functional/security findings with behavior tests and small commits.
-2. **Frontend account and CRUD screens.** Registration/login/logout, list, create/edit forms,
-   status/due date, and deletion confirmation. Keep HTTP/state organized. Fetch antiforgery
-   tokens for writes and after identity changes. Handle loading, empty/error states,
-   expired sessions, and field errors.
-3. **Frontend verification.** Real API flows with two users, keyboard access, small screens,
-   and browser console checks. Remove unused template assets.
-4. **Final setup/presentation.** React/API hosting, clean install, story/architecture/TDD/
-   tradeoffs/CRUD/isolation demo, and final GenAI presentation record.
+## Remaining work
 
-Deferred nits: centralize repeated project settings (N3), remove unused frontend assets (N4),
-consider timestamps and creation-order ties (N6), and resolve the relative database path (N10).
+1. **Claude Review 05.** Review feature/frontend-workspace and the frontend-slice handoff.
+   Check account/CRUD flows, responsive behavior, keyboard use, console output, and tests.
+2. **Review fixes.** Address findings with behavior tests and small commits before merging.
+3. **Final setup and presentation.** Complete same-origin production hosting, verify clean setup,
+   prepare the story/architecture/TDD/tradeoffs/GenAI walkthrough, and rehearse the demonstration.
+
+Deferred optional backend nits: shared project settings (N3), timestamps/creation ordering (N6),
+relative database resolution (N10), malformed-JSON root classification (N13), message wording
+(N14), and final .NET formatting (N16). N15 describes expected deserialization behavior and
+requires no action.
+
 All deliverables and presentation materials must remain in English.

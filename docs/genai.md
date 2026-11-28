@@ -90,8 +90,30 @@ The user confirmed one host with separate auth/task route groups, controllers, a
 No schema change or new migration is required by these validation and seed-policy changes.
 This is a backend-only follow-up for Review 04; frontend CRUD remains pending.
 
+## Frontend slice
+
+The reusable frontend request used the approved contracts: fetch a fresh CSRF token before every
+write; send only four task fields; map canonical field errors; clear session state after protected
+401; support account access, CRUD, confirmation, loading/error/empty states, responsive layout,
+and tests with Vitest/Testing Library plus real API browser verification.
+
+Ten initial API/validation tests failed against stubs, then passed. Six account/form tests failed
+against the old shell/stub, then passed. Later browser tests exposed initial-focus and Tab-boundary
+issues in the dialog; both were corrected and rechecked. The failure-injection test was adjusted
+so React StrictMode could not consume its one-off failure before the visible request.
+
+Three additional regressions failed before their fixes: dismissal from dialog padding and two
+interrupted-response cases. The transport now clears an unauthorized session before reading a
+401 body and maps body interruptions to a recoverable connection error.
+
+Final frontend verification: 24 unit/component tests, eight real API desktop/mobile scenarios,
+TypeScript build, and lint passed. The unchanged backend's 93 Release tests also passed.
+Screenshots were visually inspected; tested flows produced no application console warnings or
+uncaught JS errors. See the frontend handoff for exact coverage and expected HTTP failure messages.
+
 ## Scope and limits
 
 Task management, SQLite, cookies, field limits/statuses, and two APIs in one host are choices,
-not extra Ballast Lane requirements. Frontend CRUD/account flows, final hosting, browser checks,
-and presentation remain pending. This is developer evidence, not Claude's approval.
+not extra Ballast Lane requirements. Account/CRUD frontend flows are now implemented.
+Independent Review 05, final production hosting, and presentation remain pending.
+This is developer evidence, not Claude's approval.
