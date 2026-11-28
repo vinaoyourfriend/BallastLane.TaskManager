@@ -40,6 +40,7 @@ public class TaskRepositoryTests : IAsyncLifetime
         Assert.Equal(TaskItemStatus.ToDo, loaded.Status);
         Assert.Equal(new DateOnly(2026, 12, 15), loaded.DueDate);
         loaded.Update("Reviewed", "Updated", TaskItemStatus.Done, new DateOnly(2026, 12, 16));
+        repository.Update(loaded);
         await repository.SaveChangesAsync();
         database.ChangeTracker.Clear();
         var updated = await repository.GetAsync(task.Id, owner);
@@ -48,9 +49,9 @@ public class TaskRepositoryTests : IAsyncLifetime
         Assert.Equal("Updated", updated.Description);
         Assert.Equal(TaskItemStatus.Done, updated.Status);
         Assert.Equal(new DateOnly(2026, 12, 16), updated.DueDate);
-        Assert.True(await repository.DeleteAsync(task.Id, owner));
+        repository.Remove(updated);
+        await repository.SaveChangesAsync();
         Assert.Null(await repository.GetAsync(task.Id, owner));
-        Assert.False(await repository.DeleteAsync(task.Id, owner));
     }
 
     [Fact]
@@ -62,7 +63,6 @@ public class TaskRepositoryTests : IAsyncLifetime
         await repository.SaveChangesAsync();
         Assert.Null(await repository.GetAsync(task.Id, otherOwner));
         Assert.Empty(await repository.ListAsync(otherOwner));
-        Assert.False(await repository.DeleteAsync(task.Id, otherOwner));
         Assert.Single(await repository.ListAsync(owner));
     }
 
