@@ -18,13 +18,15 @@ public class DemoAccountTests
         {
             using var failed = await client.SendJsonAsync(HttpMethod.Post, "/api/auth/login", new
             {
-                email = DevelopmentDataSeeder.Email, password = "WrongPassword123!"
+                email = DevelopmentDataSeeder.Email,
+                password = "WrongPassword123!"
             });
             Assert.Equal(HttpStatusCode.Unauthorized, failed.StatusCode);
         }
         using var login = await client.SendJsonAsync(HttpMethod.Post, "/api/auth/login", new
         {
-            email = DevelopmentDataSeeder.Email, password = DevelopmentDataSeeder.Password
+            email = DevelopmentDataSeeder.Email,
+            password = DevelopmentDataSeeder.Password
         });
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
         using var scope = factory.Services.CreateScope();

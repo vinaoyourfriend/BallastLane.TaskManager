@@ -55,7 +55,9 @@ public class AuthEndpointTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         using var replay = factory.CreateClient(new WebApplicationFactoryClientOptions
         {
-            BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false, HandleCookies = false
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false,
+            HandleCookies = false
         });
         replay.DefaultRequestHeaders.Add("Cookie", ticket.Split(';')[0]);
         using var replayed = await replay.GetAsync("/api/auth/me");

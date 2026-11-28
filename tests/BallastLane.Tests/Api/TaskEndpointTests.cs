@@ -120,7 +120,8 @@ public class TaskEndpointTests(ApiFactory factory) : IClassFixture<ApiFactory>
         {
             title = field == "title" ? new string('x', 201) : "Demo",
             description = field == "description" ? new string('x', 2001) : "",
-            status = "ToDo", dueDate = "2026-12-15"
+            status = "ToDo",
+            dueDate = "2026-12-15"
         });
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
@@ -163,7 +164,10 @@ public class TaskEndpointTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var route = created.Headers.Location!.PathAndQuery;
         using var invalid = await client.SendJsonAsync(HttpMethod.Put, route, new
         {
-            title = new string('x', 201), description = "Changed", status = "Done", dueDate = "2020-01-01"
+            title = new string('x', 201),
+            description = "Changed",
+            status = "Done",
+            dueDate = "2020-01-01"
         });
         Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
         var unchanged = await client.GetFromJsonAsync<JsonElement>(route);

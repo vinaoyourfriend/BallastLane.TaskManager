@@ -18,12 +18,16 @@ public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
         {
             ["CookieAuth"] = new OpenApiSecurityScheme
             {
-                Type = SecuritySchemeType.ApiKey, In = ParameterLocation.Cookie, Name = "BallastLane.Session",
+                Type = SecuritySchemeType.ApiKey,
+                In = ParameterLocation.Cookie,
+                Name = "BallastLane.Session",
                 Description = "HttpOnly session cookie issued by POST /api/auth/login."
             },
             ["CsrfToken"] = new OpenApiSecurityScheme
             {
-                Type = SecuritySchemeType.ApiKey, In = ParameterLocation.Header, Name = "X-CSRF-TOKEN",
+                Type = SecuritySchemeType.ApiKey,
+                In = ParameterLocation.Header,
+                Name = "X-CSRF-TOKEN",
                 Description = "requestToken returned by GET /api/auth/csrf for the current session."
             }
         };

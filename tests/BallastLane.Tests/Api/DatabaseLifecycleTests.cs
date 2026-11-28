@@ -30,7 +30,8 @@ public class DatabaseLifecycleTests(ApiFactory factory) : IClassFixture<ApiFacto
         using var client = factory.CreateSession();
         using var login = await client.SendJsonAsync(HttpMethod.Post, "/api/auth/login", new
         {
-            email = DevelopmentDataSeeder.Email, password = DevelopmentDataSeeder.Password
+            email = DevelopmentDataSeeder.Email,
+            password = DevelopmentDataSeeder.Password
         });
         Assert.Equal(System.Net.HttpStatusCode.OK, login.StatusCode);
     }
@@ -52,7 +53,9 @@ public class DatabaseLifecycleTests(ApiFactory factory) : IClassFixture<ApiFacto
         var path = Path.Combine(Path.GetTempPath(), $"ballastlane-test-{Guid.NewGuid():N}.db");
         var connectionString = new SqliteConnectionStringBuilder
         {
-            DataSource = path, ForeignKeys = true, Pooling = false
+            DataSource = path,
+            ForeignKeys = true,
+            Pooling = false
         }.ToString();
         var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(connectionString).Options;
         var owner = Guid.NewGuid();
@@ -66,7 +69,9 @@ public class DatabaseLifecycleTests(ApiFactory factory) : IClassFixture<ApiFacto
                 Assert.NotEmpty(await database.Database.GetAppliedMigrationsAsync());
                 database.Users.Add(new AppUser
                 {
-                    Id = owner, UserName = "persist@example.test", Email = "persist@example.test"
+                    Id = owner,
+                    UserName = "persist@example.test",
+                    Email = "persist@example.test"
                 });
                 var task = TaskItem.Create(owner, "Persistent task", "Stored", new DateOnly(2026, 12, 15));
                 taskId = task.Id;

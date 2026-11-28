@@ -21,7 +21,7 @@ public sealed class AccountService(UserManager<AppUser> users, SignInManager<App
             result = await users.CreateAsync(user, password);
         }
         catch (DbUpdateException error) when (error.InnerException is SqliteException
-            { SqliteErrorCode: 19, SqliteExtendedErrorCode: 2067 })
+        { SqliteErrorCode: 19, SqliteExtendedErrorCode: 2067 })
         {
             return DuplicateEmail();
         }
