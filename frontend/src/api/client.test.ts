@@ -96,3 +96,20 @@ describe('API client', () => {
     await expect(api.logout()).resolves.toBeUndefined()
   })
 })
+
+it('invalidates a protected session before trying to read a 401 response body', async () => {
+  const response = json({}, 401)
+  const read = vi.spyOn(response, 'text').mockRejectedValue(new TypeError('interrupted body'))
+  const expired = vi.fn()
+  const api = createApiClient({ fetch: vi.fn<typeof fetch>().mockResolvedValue(response), onUnauthorized: expired })
+  await expect(api.listTasks()).rejects.toMatchObject({ status: 401 })
+  expect(expired).toHaveBeenCalledOnce()
+  expect(read).not.toHaveBeenCalled()
+})
+
+it('reports interrupted response bodies as a recoverable connection problem', async () => {
+  const response = json({})
+  vi.spyOn(response, 'text').mockRejectedValue(new TypeError('interrupted body'))
+  const api = createApiClient({ fetch: vi.fn<typeof fetch>().mockResolvedValue(response) })
+  await expect(api.me()).rejects.toMatchObject({ status: 0, message: expect.stringContaining('reach') })
+})
