@@ -1,13 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace BallastLane.Tests.Api;
 
-public class HealthEndpointTests : IClassFixture<WebApplicationFactory<Program>>
+public class HealthEndpointTests : IClassFixture<ApiFactory>
 {
     private readonly HttpClient client;
-    public HealthEndpointTests(WebApplicationFactory<Program> factory) => client = factory.CreateClient();
+    public HealthEndpointTests(ApiFactory factory) => client = factory.CreateSession();
 
     [Fact]
     public async Task Health_is_public_and_returns_the_service_status()
