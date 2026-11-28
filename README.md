@@ -1,50 +1,90 @@
 # Ballast Lane - Task Manager
 
-Initial scaffold prepared after reading all three pages of the V6 technical exercise.
-This is a runnable foundation; the complete exercise is still in development.
-Repository: [BallastLane.TaskManager](https://github.com/vinaoyourfriend/BallastLane.TaskManager).
+A task management application with registration, cookie-based login, and a task API scoped to
+the signed-in user. Tasks include a title, description, status, and due date.
 
-All project content must be written in English, including code, comments, documentation,
-UI text, validation messages, test names, and presentation materials.
+The backend slice is implemented and ready for review. The React application currently contains
+the initial shell and health check; account and CRUD screens are the next slice.
 
-## Stack and structure
+## Quick start
 
-- .NET 10 / C#, ASP.NET Core Web API with MVC controllers.
-- EF Core / SQLite, with a user model prepared for ASP.NET Core Identity.
-- React 19, TypeScript, and Vite 8.
-- xUnit, WebApplicationFactory, and real SQLite for persistence tests.
+Prerequisites: .NET SDK 10.0.401 (selected by global.json). Node.js 24 was verified for the frontend.
+Microsoft packages are pinned to 10.0.12. No database server or Docker is required.
 
-    src/
-      BallastLane.Domain/          Entity and validation rules
-      BallastLane.Application/     CreateTask use case and ITaskRepository contract
-      BallastLane.Infrastructure/  EF Core, SQLite, and Identity model
-      BallastLane.Api/             Dependency composition and public health controller
-    frontend/                     React and HTTP client
-    tests/BallastLane.Tests/       Domain, Application, Infrastructure, and API tests
-    docs/                         Requirements, architecture, next steps, and GenAI record
-
-## Proposed user story
-
-> As a registered user, I want to create, view, edit and delete my tasks, including a title,
-> description, status and due date, so that I can organize my work.
-
-Task management is a domain choice aligned with the GenAI example, rather than a requirement
-for the main CRUD application.
-
-## Running the application
-
-Verified environment: .NET SDK 10.0.401, runtime 10.0.12, Node.js 24.19.0, and npm 11.17.0.
-global.json selects the available SDK. Microsoft packages are pinned to 10.0.12, with lockfiles.
-Docker and a database server are not required.
-
-From the project root:
+From the solution root:
 
     dotnet restore --locked-mode
+    dotnet tool restore
     dotnet test BallastLane.TaskManager.sln
     dotnet run --project src/BallastLane.Api --launch-profile http
 
-API: http://127.0.0.1:5080. The only implemented endpoint is GET /api/health.
-It verifies that the process responds; it does not check the database or authentication.
+The Development profile serves http://127.0.0.1:5080, applies the SQLite migration, and creates
+the demo account and three sample tasks. Repeated startup preserves existing tasks and edits.
+If all demo tasks are deleted, the next Development startup recreates the samples.
+The database file is relative to the API working directory and is ignored by Git.
+
+## Demo credentials
+
+- Email: demo@ballastlane.test
+- Password: DemoPassword123!
+
+This account is seeded only in Development. Registration does not sign the new user in automatically.
+Passwords require at least eight characters, uppercase and lowercase letters, a digit, and a
+non-alphanumeric character. Emails are unique without regard to case. Five failed login
+attempts lock the account for 15 minutes.
+
+With the API running, exercise login, list/create/read/update/delete, and logout:
+
+    pwsh -File scripts/demo.ps1
+
+The script removes its temporary task and leaves the seeded tasks intact.
+
+## API and authentication
+
+Development API reference: http://127.0.0.1:5080/scalar/v1
+OpenAPI document: http://127.0.0.1:5080/openapi/v1.json
+
+Identity uses an HttpOnly, SameSite=Strict session cookie so a same-origin SPA does not need
+to store a bearer token in JavaScript. Every write, including registration and login, requires
+an ASP.NET antiforgery token in X-CSRF-TOKEN to protect cookie-authenticated requests against CSRF.
+
+For a client that keeps cookies between requests:
+
+1. GET /api/auth/csrf and read requestToken.
+2. Send that value in X-CSRF-TOKEN on POST, PUT, or DELETE.
+3. Fetch a fresh token after login/logout; it is bound to the current identity.
+   The demo script fetches one before every write.
+
+Sessions expire after one hour without sliding renewal. Logout changes the security stamp,
+invalidating all existing sessions for that user. Each authenticated request checks the stamp,
+trading a database lookup for immediate invalidation. API failures return 401/403 without redirects.
+Cookies use Secure outside Development; local Development supports plain HTTP.
+
+| Method | Route | Behavior |
+| --- | --- | --- |
+| GET | /api/health | Public liveness, 200; does not query storage |
+| GET | /api/auth/csrf | Public antiforgery token |
+| POST | /api/auth/register | 201 user, 400 validation, 409 duplicate email |
+| POST | /api/auth/login | 200 user/session cookie, 401 invalid credentials or lockout |
+| POST | /api/auth/logout | 204; session and antiforgery token required |
+| GET | /api/auth/me | 200 current user, 401 without session |
+| GET | /api/tasks | 200 owned tasks |
+| GET | /api/tasks/{id} | 200 task, 404 missing/not owned |
+| POST | /api/tasks | 201 task with Location, 400 validation |
+| PUT | /api/tasks/{id} | 204, 400 validation, 404 missing/not owned |
+| DELETE | /api/tasks/{id} | 204, 400 invalid ID, 404 missing/not owned |
+
+All task routes require a session. Writes also require the antiforgery token.
+A write accepts title, description, status (ToDo, InProgress, Done), and dueDate (YYYY-MM-DD).
+Title, status, and dueDate are required. Description omitted/null becomes an empty string.
+Unknown fields, including userId, are rejected. Task responses omit the owner ID.
+Validation failures return field-level ValidationProblemDetails. Malformed IDs return 400.
+
+OpenAPI describes cookie and antiforgery requirements. In Scalar, fetch the token and configure
+the CsrfToken header before a write; refresh it after login. Browser requests send same-origin
+cookies automatically. The demo script provides a repeatable walkthrough.
+
+## Frontend shell
 
 In another terminal:
 
@@ -52,33 +92,46 @@ In another terminal:
     npm ci
     npm run dev
 
-Open http://127.0.0.1:5173. The page calls the API through the Vite proxy.
-If you started the API after opening the page, reload the page.
-
-Frontend checks:
+Open http://127.0.0.1:5173. Vite proxies /api to the backend. The page currently checks API health.
 
     npm run build
     npm run lint
 
-The /api proxy is provided by the development server. Production hosting is pending;
-npm run preview does not provide the API on its own.
+The Vite development proxy is not a production hosting configuration. Final UI/hosting follow review.
 
-## Implemented
+## Architecture and verification
 
-- Task entity with creation, updates, validation, and identity preservation.
-- CreateTask use case independent of HTTP and EF.
-- Repository supporting creation, reads, updates through tracked entities, and deletion by owner.
-- Task/user mappings with a foreign key, tested against real SQLite.
-- Health endpoint and initial React/API communication.
-- 15 passing tests: domain (9), application (2), persistence (3), and HTTP (1).
-- Initial domain TDD cycle: 9 failing tests before implementation, then passing tests.
+- Domain: entity and business validation; standard library only.
+- Application: task use cases, account port, and repository contract.
+- Infrastructure: EF/SQLite, Identity, migration, Development seed, and dependency registration.
+- Api: MVC controllers, HTTP DTOs, antiforgery filter, exception mapping, and composition.
 
-## Pending
+Repository mutations stage changes; use cases explicitly commit through SaveChangesAsync.
+API tests run in Testing with isolated SQLite, real migrations, and ephemeral data-protection keys.
+They never initialize or seed the application database. A dedicated test explicitly enables
+Development against its isolated database to verify startup and documentation.
 
-Registration/login, authentication configuration, task endpoints, CRUD screens, migrations,
-the application database, seed data, and demo credentials. A mapped AppUser does not mean
-login is implemented. The database file will be created after migrations are introduced;
-tests use temporary databases. No demo credentials are available at this stage.
+    dotnet test BallastLane.TaskManager.sln --configuration Release
+
+Use test output for the current count. Coverage includes CRUD, cross-user isolation, validation,
+cookies/CSRF, logout revocation, lockout, migration persistence, and seed idempotence.
+Commits retain failing tests followed by passing implementations as TDD evidence.
+
+Outside Development, apply migrations explicitly before running the API:
+
+    dotnet ef database update --project src/BallastLane.Infrastructure --startup-project src/BallastLane.Api
+
+Production does not auto-migrate or seed and requires HTTPS. Deployment, durable data-protection
+key storage, and frontend hosting are outside this slice.
+
+## User story and review
+
+> As a registered user, I want to create, view, edit and delete my tasks, including a title,
+> description, status and due date, so that I can organize my work.
+
+Task management aligns with the GenAI example; it is a domain choice for the main CRUD application.
+All project content and future presentation materials must be in English.
 
 See [requirements](docs/requirements.md), [architecture](docs/architecture.md),
-[next steps](docs/next-steps.md), and the [GenAI record](docs/genai.md).
+[next steps](docs/next-steps.md), [GenAI record](docs/genai.md), and the
+[backend handoff](docs/reviews/backend-slice-handoff.md).

@@ -1,26 +1,24 @@
 # Next steps
 
-Each slice starts with a failing behavior test, continues with the minimum passing implementation,
-and ends with review/refactoring.
+## Backend checkpoint: ready for independent review
 
-1. **Registration/login and database.** Register Identity/authentication, implement AuthController,
-   add migrations and an idempotent Development seed. Acceptance: persistence after restart,
-   password hashing through UserManager, duplicate handling, invalid password rejection,
-   /me returns 401 without a session, and logout invalidates the session.
-   Define and test cookies, CSRF protection, and HTTPS.
-2. **Authenticated HTTP CRUD.** Implement remaining use cases and TasksController, obtaining the
-   owner from claims. POST returns 201/Location, GET 200, PUT/DELETE 204, invalid input 400,
-   missing resources 404, and anonymous requests 401. User B cannot read/update/delete user A's
-   tasks. Test nulls, limits, invalid enum values, missing/invalid/past dates, invalid IDs,
-   and cancellation.
-3. **Complete frontend.** Registration/login/logout, listing, creation/editing, and deletion with
-   confirmation. Cover loading, error, empty state, expired session, labels, keyboard use,
-   and small screens. Test flows against the real API and check the browser console.
-4. **Demonstration.** Working Development data/credentials, clean setup, same-origin React/API
-   hosting, and final README.
-5. **Presentation.** User story, architecture, tradeoffs, TDD, CRUD demo, and cross-user access
-   prevention. Complete the GenAI record with prompt, code, corrections/rejected suggestions,
-   and test evidence.
+Domain validation fixes, explicit commit boundaries, task use cases, cookie authentication,
+antiforgery, HTTP CRUD, isolated tests, migration, Development seed, and API reference are implemented.
+See the backend handoff for coverage and known limitations.
 
-Document credentials when they work. The project repository is hosted on GitHub.
-All deliverables, including presentation materials and demo content, must be in English.
+## Next work
+
+1. **Claude backend review.** Review the branch and return findings before frontend CRUD.
+   Resolve functional/security findings with behavior tests and small commits.
+2. **Frontend account and CRUD screens.** Registration/login/logout, list, create/edit forms,
+   status/due date, and deletion confirmation. Keep HTTP/state organized. Fetch antiforgery
+   tokens for writes and after identity changes. Handle loading, empty/error states,
+   expired sessions, and field errors.
+3. **Frontend verification.** Real API flows with two users, keyboard access, small screens,
+   and browser console checks. Remove unused template assets.
+4. **Final setup/presentation.** React/API hosting, clean install, story/architecture/TDD/
+   tradeoffs/CRUD/isolation demo, and final GenAI presentation record.
+
+Deferred nits: centralize repeated project settings (N3), remove unused frontend assets (N4),
+and consider timestamps and creation-order ties (N6).
+All deliverables and presentation materials must remain in English.
