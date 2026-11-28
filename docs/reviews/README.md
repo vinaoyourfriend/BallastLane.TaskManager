@@ -23,6 +23,7 @@ The trail is the evidence for the exercise's GenAI criterion: how AI-generated c
 | 8 | [Review 05](review-05.md) | Frontend reviewed in a real browser | Approved after M6 (console error) |
 | 9 | [Review 05 fixes handoff](review-05-fixes-handoff.md) | Codex: session endpoint, stricter console checks, refactor | — |
 | 10 | [Review 06](review-06.md) | Final code review and a fresh-clone check | Approved |
+| 11 | [Review 07](review-07.md) | Whole-codebase audit: security, correctness and cleanup passes | Still approved; 3 Should (S15–S17) |
 
 ## Conventions
 
