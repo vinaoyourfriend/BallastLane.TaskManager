@@ -11,7 +11,7 @@ Source read in full: Net - BLA - Technical Interview Exercise - V6.pdf (3 pages)
 | 1 | Create a user, log in, and persist user information | Identity registration/login and persisted accounts |
 | 1 | Application data storage and separate user storage | Tasks and Identity tables with migration |
 | 1 | Unique ID and at least two other fields | Tasks have title/description/status/due date/owner; users have ID/email/username and Identity fields |
-| 1 | Second API for registration/login and public/protected endpoints | Separate auth/task controllers in one host; interpretation documented |
+| 1 | Second API for registration/login and public/protected endpoints | User-confirmed single host with separate auth/task controllers, DTOs, and route groups |
 | 1 | Data access layer supporting CRUD | Implemented with explicit use-case commit boundaries |
 | 1 | Independent business logic and validation | Domain/Application separated; field errors mapped in API |
 | 1 | Tests for data, business logic, and endpoints | Unit and real SQLite/HTTP integration tests; expand with frontend |

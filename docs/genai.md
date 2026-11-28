@@ -75,6 +75,21 @@ Claude Review 01/02 identified generated-code weaknesses, now corrected:
   non-redirecting 401/403, and invalidation of issued cookies are now tested.
 - Reusable prompts no longer include local paths or Git setup instructions.
 
+## Review 03 follow-up
+
+Claude approved the backend with S7-S11 follow-up findings. Before implementation, new behavior
+tests reproduced the date sentinel, inconsistent keys/metadata, internal type messages, and demo
+lockout issues: 21 failed and five already passed. After the fixes, all 26 targeted tests passed.
+The full Release suite passed with 93 tests, and locked dependency restore succeeded.
+
+The domain rejects only the uninitialized date sentinel, preserving valid past dates.
+Validation uses JSON field names, normalizes deserialization paths, removes redundant parameter
+errors, and uses MVC's ProblemDetailsFactory for consistent metadata and tracing.
+Development demo lockout is disabled by the seed; ordinary account lockout remains tested.
+The user confirmed one host with separate auth/task route groups, controllers, and DTOs.
+No schema change or new migration is required by these validation and seed-policy changes.
+This is a backend-only follow-up for Review 04; frontend CRUD remains pending.
+
 ## Scope and limits
 
 Task management, SQLite, cookies, field limits/statuses, and two APIs in one host are choices,

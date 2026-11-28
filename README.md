@@ -3,7 +3,7 @@
 A task management application with registration, cookie-based login, and a task API scoped to
 the signed-in user. Tasks include a title, description, status, and due date.
 
-The backend slice is implemented and ready for review. The React application currently contains
+The backend slice is implemented. The React application currently contains
 the initial shell and health check; account and CRUD screens are the next slice.
 
 ## Quick start
@@ -31,7 +31,9 @@ The database file is relative to the API working directory and is ignored by Git
 This account is seeded only in Development. Registration does not sign the new user in automatically.
 Passwords require at least eight characters, uppercase and lowercase letters, a digit, and a
 non-alphanumeric character. Emails are unique without regard to case. Five failed login
-attempts lock the account for 15 minutes.
+attempts lock registered accounts for 15 minutes. The seeded Development demo account has
+lockout disabled so typing mistakes cannot interrupt the demonstration. Startup also disables
+lockout for an existing demo account; registered users keep the normal policy.
 
 With the API running, exercise login, list/create/read/update/delete, and logout:
 
@@ -78,7 +80,12 @@ All task routes require a session. Writes also require the antiforgery token.
 A write accepts title, description, status (ToDo, InProgress, Done), and dueDate (YYYY-MM-DD).
 Title, status, and dueDate are required. Description omitted/null becomes an empty string.
 Unknown fields, including userId, are rejected. Task responses omit the owner ID.
-Validation failures return field-level ValidationProblemDetails. Malformed IDs return 400.
+Validation failures return application/problem+json with type, title, status, errors, and traceId.
+Task field keys are consistently title, description, status, and dueDate across required-field,
+business-rule, and JSON-format errors. There are no JSON-path prefixes or request-parameter noise.
+Non-field errors use body for invalid/empty JSON, csrfToken for antiforgery failures, or id for
+route identifiers. JSON errors use safe messages without internal .NET type names.
+Malformed IDs return 400. The default date 0001-01-01 is rejected; other past dates remain valid.
 
 OpenAPI describes cookie and antiforgery requirements. In Scalar, fetch the token and configure
 the CsrfToken header before a write; refresh it after login. Browser requests send same-origin

@@ -25,12 +25,14 @@ Tests share one project with folders per layer; there is no mediator or generic 
    HTTP omitted/null description becomes empty; domain callers must supply a non-null string.
 6. DueDate is required at the HTTP boundary using nullable DateOnly plus Required.
    Past dates represent overdue tasks. Missing, malformed, or null dates return 400.
+   The domain also rejects default(DateOnly), 0001-01-01, as an uninitialized sentinel.
+   This is a local validation decision, not a PDF requirement or a general ban on old dates.
    Status is required and serialized as a string; integer enum input is rejected.
 7. Ownership comes only from authenticated claims. Unknown JSON members, including userId,
    are rejected. Controllers map entities to TaskResponse, which omits ownership information.
-8. Two logical APIs share one host: AuthController and TasksController have separate routes,
-   DTOs, and responsibilities. "A second API" does not explicitly require separate processes.
-   If the panel expects separate deployments, that interpretation remains to confirm.
+8. Decision confirmed by the user: keep one host with separate authentication and task APIs.
+   AuthController and TasksController use separate route groups and DTOs, sharing one
+   composition root and one database; no separate ASP.NET project is needed.
 9. Ordering remains due date then ID for deterministic ties. Creation/update timestamps and
    creation-order tie-breaking are deferred review nits, not exercise requirements.
 
@@ -55,8 +57,10 @@ No permissive CORS policy is enabled; Vite proxies /api during development.
 
 Cookie events return 401/403 without redirects. Logout rotates the security stamp, invalidating
 all sessions; immediate stamp checks cost a database lookup per authenticated request.
-Five failed password attempts lock the account for 15 minutes. Passwords need at least eight
-characters, uppercase/lowercase letters, a digit, and a non-alphanumeric character.
+Five failed password attempts lock registered accounts for 15 minutes. The Development seeder
+sets LockoutEnabled=false only on its demo account, including an existing locked demo account;
+normal registrations retain lockout. Demo task edits and passwords are preserved.
+Passwords need at least eight characters, uppercase/lowercase letters, a digit, and a non-alphanumeric character.
 Account recovery, email verification, and MFA are outside this exercise slice.
 
 ## Validation and transactions
@@ -65,6 +69,20 @@ DomainValidationException carries field errors; only it maps to 400 ValidationPr
 ArgumentException remains a programming guard (for example, empty internal owner ID).
 HTTP DTOs are separate from Application commands and validate missing values explicitly.
 Entities validate all input before mutation.
+
+SystemTextJsonValidationMetadataProvider uses JSON property names for required-field errors.
+The invalid ModelState response factory normalizes JSON paths to camelCase field keys and
+maps root/empty-body errors to body. Implicit non-nullable parameter validation is suppressed,
+while explicit Required attributes and body-binding checks remain active. This removes the
+redundant request error without permitting a missing request body.
+Input formatter exception messages are disabled; deserialization exceptions receive safe,
+field-specific messages. Internal type names and parser positions are not returned.
+
+MVC ProblemDetailsFactory supplies type, title, status, errors, and traceId consistently for
+model binding, domain validation, ID guards, password validation, and antiforgery failures.
+Controllers use ValidationProblem; the domain handler and antiforgery filter use the shared
+factory helper. Non-field keys are body, csrfToken, and id. Duplicate registration uses the
+same factory with status 409. Development SQL command logging is reduced to Warning.
 
 Repository AddAsync/Update/Remove stage mutations. Write use cases explicitly call SaveChangesAsync,
 owning the commit boundary. GetAsync scopes by ID and owner; absent and not-owned tasks both
