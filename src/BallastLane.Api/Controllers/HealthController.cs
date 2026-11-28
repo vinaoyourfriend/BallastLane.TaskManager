@@ -7,7 +7,7 @@ namespace BallastLane.Api.Controllers;
 [Route("api/health")]
 public sealed class HealthController : ControllerBase
 {
-    // Liveness only; database readiness is pending the persistence/authentication slice.
+    // Liveness only: deliberately avoids database queries and authentication requirements.
     [AllowAnonymous]
     [HttpGet]
     public IActionResult Get() => Ok(new { status = "ok", service = "BallastLane.TaskManager" });
