@@ -1,26 +1,24 @@
 # Next steps
 
-## Frontend checkpoint: ready for Review 05
+## Review 05 follow-up ready for Review 06
 
-Review 04 approved the backend, which was merged into main with the review.
-The frontend slice now includes registration/login/logout, task list, create/edit forms,
-delete confirmation, field errors, session expiry, loading/empty/error states, status/search
-filters, and responsive layouts.
+Public session startup removes the anonymous 401 console error. Happy-path browser checks now
+require a completely clean console. Wrong-password, validation, session-expiry, and retry scenarios
+are named negative tests with narrow expected-status allowances.
 
-Vitest/Testing Library and real API desktop/mobile browser scenarios are implemented.
-Unused Vite template assets were removed (N4).
+The frontend is formatted and split into useTasks, TaskToolbar, and task/account components.
+Credential validation is in auth, with shared task statuses reused across validation and controls.
+See review-05-fixes-handoff.md for red/green evidence and setup verification.
 
 ## Remaining work
 
-1. **Claude Review 05.** Review feature/frontend-workspace and the frontend-slice handoff.
-   Check account/CRUD flows, responsive behavior, keyboard use, console output, and tests.
-2. **Review fixes.** Address findings with behavior tests and small commits before merging.
-3. **Final setup and presentation.** Complete same-origin production hosting, verify clean setup,
-   prepare the story/architecture/TDD/tradeoffs/GenAI walkthrough, and rehearse the demonstration.
+1. Claude Review 06: review the M6 fix and separate S12/S13 refactors before merging.
+2. Address any final code findings with focused tests.
+3. Prepare the presentation: story, architecture, TDD history, demo, and GenAI correction examples.
+4. Finalize hosting/deployment choices after review. The current demo deliberately uses the
+   README's two-terminal API/Vite setup; optional single-command SPA hosting is deferred.
 
-Deferred optional backend nits: shared project settings (N3), timestamps/creation ordering (N6),
-relative database resolution (N10), malformed-JSON root classification (N13), message wording
-(N14), and final .NET formatting (N16). N15 describes expected deserialization behavior and
-requires no action.
-
-All deliverables and presentation materials must remain in English.
+Previously optional backend nits remain deferred: shared settings, creation timestamps/order,
+relative database resolution, malformed-JSON root classification, validation wording, and final
+.NET formatting. N15 describes expected deserialization behavior and requires no action.
+All project and presentation content must remain in English.

@@ -24,7 +24,7 @@ Source read in full: Net - BLA - Technical Interview Exercise - V6.pdf (3 pages)
 | 2 | Prompt/output/validation/corrections/edge cases/auth | genai.md records prompts, examples, TDD, and corrections |
 | 2 | Present story/choices/architecture/demo over Meet/Zoom with GitHub or IDE | Backend script and full browser walkthrough ready; presentation pending |
 | 3 | Quality, readability, sufficient coverage, correct functionality | Backend/frontend checks pass; independent frontend review and final setup remain |
-| 3 | Optional/desirable: no browser console warnings | No application console warnings or JS errors in tested desktop/mobile flows |
+| 3 | Optional/desirable: no browser console warnings | Happy-path console strictly clean; expected HTTP errors scoped to named negative tests |
 | 3 | GenAI fluency and critical evaluation | Prompt/review record maintained; presentation pending |
 
 ## Not specified

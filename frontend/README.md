@@ -18,6 +18,7 @@ The Development demo credentials are documented in the root README.
     npm test
     npm run build
     npm run lint
+    npm run format:check
     npm run test:e2e
 
 Vitest and Testing Library cover the API client, account flows, forms, validation, task state,
@@ -48,8 +49,8 @@ That command defaults to http://127.0.0.1:5173; E2E_BASE_URL overrides the addre
 ## Structure
 
 - src/api: transport, runtime response guards, HTTP errors, and TypeScript contracts.
-- src/auth: account form and authentication feedback.
-- src/tasks: workspace, list, forms, confirmation, dates, and field validation.
+- src/auth: account form, credential validation, and authentication feedback.
+- src/tasks: useTasks state hook, workspace, toolbar, list, forms, confirmation, dates, and task validation.
 - src/components: brand/icons, field messages, and native dialog with focus management.
 - src/forms.ts: error mapping and focus helpers.
 - src/App.tsx: startup session check, in-memory user state, and screen selection.
@@ -58,7 +59,9 @@ That command defaults to http://127.0.0.1:5173; E2E_BASE_URL overrides the addre
 Every write fetches a fresh identity-bound antiforgery token. Cookies stay HttpOnly; no session
 token or password is stored in localStorage/sessionStorage. Task writes explicitly select only
 title, description, status, and dueDate. Protected 401 responses immediately clear the workspace.
-Initial anonymous /me and invalid login 401s are handled as expected signed-out states.
+Startup uses the public /api/auth/session endpoint: anonymous and authenticated states both
+return 200. The separate /api/auth/me endpoint remains protected. Wrong login credentials still
+return 401 and are handled as a form error.
 
 Dialogs use the browser top layer and inert background, explicit initial focus, Tab wrapping,
 Escape handling, and restoration to the opener. Busy writes prevent dismissal.
@@ -66,3 +69,12 @@ Date-only values are formatted without timezone shifts; overdue checks use the l
 
 The frontend uses state-driven screens rather than URL routes. Production same-origin hosting,
 deployment configuration, and the final presentation remain a later checkpoint.
+
+## Readability and console checks
+
+Prettier uses printWidth 100, no semicolons, and single quotes. Run npm run format to apply it,
+and npm run format:check to verify it. Git attributes keep frontend line endings at LF on checkout.
+
+Happy-path browser scenarios allow no console errors or warnings. Only explicitly named and
+tagged negative tests permit their specific expected HTTP status messages (400, 401, or 503).
+Wrong-password feedback is tested separately from the clean demonstration flow.
