@@ -34,6 +34,8 @@ public sealed class TaskItem
             errors["description"] = ["Description must be provided and have at most 2000 characters."];
         if (!Enum.IsDefined(status))
             errors["status"] = ["Status must be ToDo, InProgress, or Done."];
+        if (dueDate == default)
+            errors["dueDate"] = ["Due date must be a non-default calendar date."];
         if (errors.Count > 0)
             throw new DomainValidationException(errors);
 

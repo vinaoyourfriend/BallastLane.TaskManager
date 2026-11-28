@@ -1,3 +1,4 @@
+using BallastLane.Api.Errors;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -17,12 +18,11 @@ public sealed class ValidateAntiforgeryTokenFilter(IAntiforgery antiforgery) : I
         }
         catch (AntiforgeryValidationException)
         {
-            context.Result = new ObjectResult(new ProblemDetails
-            {
-                Status = StatusCodes.Status400BadRequest,
-                Title = "Invalid antiforgery token.",
-                Detail = "Fetch /api/auth/csrf and send the requestToken in the X-CSRF-TOKEN header."
-            }) { StatusCode = StatusCodes.Status400BadRequest };
+            context.Result = new BadRequestObjectResult(ValidationProblems.Create(context.HttpContext,
+                new Dictionary<string, string[]>
+                {
+                    ["csrfToken"] = ["Fetch /api/auth/csrf and send requestToken in the X-CSRF-TOKEN header."]
+                }));
         }
     }
 }

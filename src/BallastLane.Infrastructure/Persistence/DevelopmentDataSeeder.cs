@@ -20,6 +20,12 @@ public sealed class DevelopmentDataSeeder(AppDbContext database, UserManager<App
             if (!result.Succeeded)
                 throw new InvalidOperationException("Could not create the Development demo account.");
         }
+        if (await users.GetLockoutEnabledAsync(user))
+        {
+            var result = await users.SetLockoutEnabledAsync(user, false);
+            if (!result.Succeeded)
+                throw new InvalidOperationException("Could not disable lockout for the Development demo account.");
+        }
         if (await database.Tasks.AnyAsync(task => task.UserId == user.Id, cancellationToken)) return;
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         database.Tasks.AddRange(

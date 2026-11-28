@@ -7,7 +7,7 @@ public sealed record CreateTaskRequest(string Title, string Description, DateOnl
 
 public sealed class CreateTask(ITaskRepository repository)
 {
-    // The future HTTP adapter must supply userId from authenticated claims, never request JSON.
+    // The HTTP adapter supplies userId from authenticated claims, never request JSON.
     public async Task<TaskItem> ExecuteAsync(Guid userId, CreateTaskRequest request,
         CancellationToken cancellationToken = default)
     {

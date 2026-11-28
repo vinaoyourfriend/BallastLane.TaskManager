@@ -60,8 +60,8 @@ public sealed class TasksController(CreateTask create, ListTasks list, GetTask g
     }
 
     private ActionResult InvalidId()
-        => BadRequest(new ValidationProblemDetails(new Dictionary<string, string[]>
-        {
-            ["id"] = ["A non-empty task identifier is required."]
-        }) { Status = StatusCodes.Status400BadRequest });
+    {
+        ModelState.AddModelError("id", "A non-empty task identifier is required.");
+        return ValidationProblem(ModelState);
+    }
 }
