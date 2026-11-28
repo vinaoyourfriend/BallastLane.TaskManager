@@ -1,5 +1,5 @@
 import { statuses } from './types'
-import type { ApiClient, Credentials, FieldErrors, TaskItem, TaskWrite, User } from './types'
+import type { ApiClient, Credentials, FieldErrors, Session, TaskItem, TaskWrite, User } from './types'
 
 export class ApiError extends Error {
   status: number
@@ -17,6 +17,9 @@ function record(value: unknown): value is Record<string, unknown> {
 }
 function isUser(value: unknown): value is User {
   return record(value) && typeof value.id === 'string' && typeof value.email === 'string'
+}
+function isSession(value: unknown): value is Session {
+  return record(value) && (value.authenticated === false || (value.authenticated === true && isUser(value.user)))
 }
 function isTask(value: unknown): value is TaskItem {
   return record(value) && typeof value.id === 'string' && typeof value.title === 'string'
@@ -86,8 +89,11 @@ export function createApiClient(options: { fetch?: typeof fetch; onUnauthorized?
   }
   const credentials = (input: Credentials) => ({ email: input.email.trim(), password: input.password })
   return {
-    session: async signal => { void signal; throw new Error('Not implemented') },
-    me: async signal => checked(await request('/api/auth/me', { signal }, false), isUser),
+    session: async signal => {
+      const session = checked(await request('/api/auth/session', { signal }, false), isSession)
+      return session.authenticated ? session.user : null
+    },
+    me: async signal => checked(await request('/api/auth/me', { signal }), isUser),
     login: async input => checked(await write('POST', '/api/auth/login', credentials(input), false), isUser),
     register: async input => checked(await write('POST', '/api/auth/register', credentials(input), false), isUser),
     logout: async () => { await write('POST', '/api/auth/logout') },

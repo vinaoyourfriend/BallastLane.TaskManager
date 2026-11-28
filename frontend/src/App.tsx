@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ApiError, createApiClient } from './api/client'
+import { createApiClient } from './api/client'
 import type { User } from './api/types'
 import { AuthScreen } from './auth/AuthScreen'
 import { Brand } from './components/Brand'
@@ -17,12 +17,11 @@ export default function App() {
   } }), [])
   useEffect(() => {
     const controller = new AbortController()
-    api.me(controller.signal).then(result => {
+    api.session(controller.signal).then(result => {
       if (!controller.signal.aborted) { setUser(result); setPhase('ready') }
     }).catch(error => {
       if (controller.signal.aborted) return
-      if (error instanceof ApiError && error.status === 401) { setUser(null); setPhase('ready') }
-      else { setError(error instanceof Error ? error.message : 'Unable to load your workspace.'); setPhase('error') }
+      setError(error instanceof Error ? error.message : 'Unable to load your workspace.'); setPhase('error')
     })
     return () => controller.abort()
   }, [api, attempt])
