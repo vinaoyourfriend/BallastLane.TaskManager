@@ -39,7 +39,7 @@ public class TaskItemTests
         var task = TaskItem.Create(Guid.NewGuid(), "Demo", "", new DateOnly(2026, 12, 15));
         var originalId = task.Id;
         var originalOwner = task.UserId;
-        task.Update("Review", "Review test output", TaskItemStatus.Done, new DateOnly(2026, 12, 16));
+        task.Update("Review", "Review test output", new DateOnly(2026, 12, 16), TaskItemStatus.Done);
         Assert.Equal(originalId, task.Id);
         Assert.Equal(originalOwner, task.UserId);
         Assert.Equal("Review", task.Title);
@@ -53,7 +53,7 @@ public class TaskItemTests
     {
         var task = TaskItem.Create(Guid.NewGuid(), "Demo", "Original", new DateOnly(2026, 12, 15));
         Assert.Throws<DomainValidationException>(() =>
-            task.Update("Changed", "Changed", (TaskItemStatus)99, new DateOnly(2026, 12, 16)));
+            task.Update("Changed", "Changed", new DateOnly(2026, 12, 16), (TaskItemStatus)99));
         Assert.Equal("Demo", task.Title);
         Assert.Equal("Original", task.Description);
         Assert.Equal(TaskItemStatus.ToDo, task.Status);
@@ -73,7 +73,7 @@ public class TaskItemTests
     {
         var task = TaskItem.Create(Guid.NewGuid(), "Demo", "Original", new DateOnly(2026, 12, 15));
         var error = Assert.Throws<DomainValidationException>(() =>
-            task.Update(" ", null!, (TaskItemStatus)99, new DateOnly(2026, 12, 16)));
+            task.Update(" ", null!, new DateOnly(2026, 12, 16), (TaskItemStatus)99));
         Assert.Contains("title", error.Errors.Keys);
         Assert.Contains("description", error.Errors.Keys);
         Assert.Contains("status", error.Errors.Keys);
@@ -94,7 +94,7 @@ public class TaskItemTests
     {
         var dueDate = new DateOnly(2026, 12, 15);
         var task = TaskItem.Create(Guid.NewGuid(), "Original", "Description", dueDate);
-        Assert.Throws<DomainValidationException>(() => task.Update("Changed", "Changed", TaskItemStatus.Done, default));
+        Assert.Throws<DomainValidationException>(() => task.Update("Changed", "Changed", default, TaskItemStatus.Done));
         Assert.Equal("Original", task.Title);
         Assert.Equal("Description", task.Description);
         Assert.Equal(TaskItemStatus.ToDo, task.Status);

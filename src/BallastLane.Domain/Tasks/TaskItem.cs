@@ -19,11 +19,11 @@ public sealed class TaskItem
         if (userId == Guid.Empty)
             throw new ArgumentException("A user is required.", nameof(userId));
         var item = new TaskItem { Id = Guid.NewGuid(), UserId = userId };
-        item.Update(title, description, status, dueDate);
+        item.Update(title, description, dueDate, status);
         return item;
     }
 
-    public void Update(string title, string description, TaskItemStatus status, DateOnly dueDate)
+    public void Update(string title, string description, DateOnly dueDate, TaskItemStatus status)
     {
         var errors = new Dictionary<string, string[]>();
         var normalizedTitle = title?.Trim() ?? "";

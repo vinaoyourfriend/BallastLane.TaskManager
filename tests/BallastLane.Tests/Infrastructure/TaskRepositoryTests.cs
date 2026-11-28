@@ -39,7 +39,7 @@ public class TaskRepositoryTests : IAsyncLifetime
         Assert.Equal("Initial", loaded.Description);
         Assert.Equal(TaskItemStatus.ToDo, loaded.Status);
         Assert.Equal(new DateOnly(2026, 12, 15), loaded.DueDate);
-        loaded.Update("Reviewed", "Updated", TaskItemStatus.Done, new DateOnly(2026, 12, 16));
+        loaded.Update("Reviewed", "Updated", new DateOnly(2026, 12, 16), TaskItemStatus.Done);
         repository.Update(loaded);
         await repository.SaveChangesAsync();
         database.ChangeTracker.Clear();
@@ -85,7 +85,7 @@ public class TaskRepositoryTests : IAsyncLifetime
         await repository.AddAsync(task);
         Assert.False(await observer.Tasks.AnyAsync());
         await repository.SaveChangesAsync();
-        task.Update("Changed", "", TaskItemStatus.Done, task.DueDate);
+        task.Update("Changed", "", task.DueDate, TaskItemStatus.Done);
         repository.Update(task);
         Assert.Equal("Original", (await observer.Tasks.AsNoTracking().SingleAsync()).Title);
         await repository.SaveChangesAsync();

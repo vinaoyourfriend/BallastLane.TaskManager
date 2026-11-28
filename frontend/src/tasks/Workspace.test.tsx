@@ -9,7 +9,6 @@ import { TaskList } from './TaskList'
 function client(items: TaskItem[] = []): ApiClient {
   return {
     session: vi.fn(),
-    me: vi.fn(),
     login: vi.fn(),
     register: vi.fn(),
     logout: vi.fn().mockResolvedValue(undefined),

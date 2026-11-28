@@ -20,7 +20,7 @@ public class DatabaseLifecycleTests(ApiFactory factory) : IClassFixture<ApiFacto
             var user = await database.Users.SingleAsync(x => x.Email == DevelopmentDataSeeder.Email);
             var tasks = await database.Tasks.Where(x => x.UserId == user.Id).ToListAsync();
             Assert.Equal(3, tasks.Count);
-            tasks[0].Update("Keep my edits", "", TaskItemStatus.Done, tasks[0].DueDate);
+            tasks[0].Update("Keep my edits", "", tasks[0].DueDate, TaskItemStatus.Done);
             await database.SaveChangesAsync();
             await seeder.SeedAsync();
             Assert.Equal(3, await database.Tasks.CountAsync(x => x.UserId == user.Id));
