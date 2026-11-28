@@ -50,6 +50,40 @@ public class ValidationContractTests(ApiFactory factory) : IClassFixture<ApiFact
     }
 
     [Theory]
+    [InlineData("/api/tasks", "title", "Title is required.")]
+    [InlineData("/api/tasks", "status", "Status is required.")]
+    [InlineData("/api/tasks", "dueDate", "Due date is required.")]
+    [InlineData("/api/auth/register", "email", "Email is required.")]
+    [InlineData("/api/auth/register", "password", "Password is required.")]
+    public async Task Missing_required_fields_return_consistent_messages(string route, string field, string message)
+    {
+        using var client = factory.CreateSession();
+        if (route == "/api/tasks") await client.RegisterAndLoginAsync();
+        var body = route == "/api/tasks"
+            ? new Dictionary<string, object?>
+            {
+                ["title"] = "Demo",
+                ["description"] = "",
+                ["status"] = "ToDo",
+                ["dueDate"] = "2026-12-15"
+            }
+            : new Dictionary<string, object?>
+            {
+                ["email"] = $"user-{Guid.NewGuid():N}@example.test",
+                ["password"] = ApiClientExtensions.Password
+            };
+        body.Remove(field);
+
+        using var response = await client.SendJsonAsync(HttpMethod.Post, route, body);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var error = Assert.Single(problem.GetProperty("errors").EnumerateObject());
+        Assert.Equal(field, error.Name);
+        Assert.Equal(message, Assert.Single(error.Value.EnumerateArray()).GetString());
+    }
+
+    [Theory]
     [InlineData("annotations")]
     [InlineData("domain")]
     [InlineData("json")]
