@@ -2,67 +2,120 @@
 
 ## Dependencies
 
-- Domain: standard library only.
-- Application -> Domain: use case and repository contract.
-- Infrastructure -> Application -> Domain: EF, SQLite, and Identity model.
-- Api -> Application and Infrastructure: HTTP adapter and dependency composition.
+- Domain: standard library, entity, enum, and field-level DomainValidationException.
+- Application -> Domain: task use cases, repository contract, and account service port.
+- Infrastructure -> Application -> Domain: persistence, Identity, seed, and dependency registration.
+- Api -> Application and Infrastructure: HTTP adapters and composition.
 - React -> API over HTTP.
 
-The API references Infrastructure to register implementations; business rules do not depend on it.
-Tests share one project with folders for each layer. No mediator or microservices are introduced.
+AddApplication registers use cases. AddInfrastructure configures SQLite, Identity, repositories,
+and account services. Program composes these and HTTP concerns without configuring EF directly.
+Tests share one project with folders per layer; there is no mediator or generic repository.
 
 ## Local choices, not PDF requirements
 
-1. .NET 10 and packages at 10.0.12 match the installed environment.
-2. ControllerBase/AddControllers use the MVC infrastructure for Web API; React provides the UI.
+1. .NET 10 and packages 10.0.12 match the installed runtime.
+2. MVC ControllerBase/AddControllers provide Web API; React provides UI.
    The PDF does not prescribe Razor or the older ASP.NET MVC 5.
-3. React/TypeScript/Vite and SQLite simplify setup and real relational database tests.
-4. Task management reuses the GenAI scenario. Id/UserId are Guid and DueDate is DateOnly.
-5. Status values: ToDo, InProgress, Done. Title is required, trimmed, and limited to 200 characters.
-   Description allows an empty string, up to 2000 characters, but not null.
-   These limits and status values are local decisions.
-6. Past dates are allowed to represent overdue tasks. Missing/invalid dates still need HTTP
-   validation. DateOnly does not represent a time or time zone.
-7. Users will access only their own tasks. Repository queries filter by owner; the HTTP adapter
-   will obtain UserId from claims. The creation DTO does not contain UserId.
-8. Identity is the chosen direction for users/passwords; it is not registered in the pipeline yet.
-   The proposal is an HttpOnly cookie with the SPA on the same origin. CSRF protection, HTTPS,
-   and logout belong to the authentication implementation, which is pending.
-9. Two logical API groups in one host: /api/auth and /api/tasks. The phrase "a second API"
-   does not clarify whether two services/processes are required. Confirm this interpretation
-   before submission if separate services are expected.
+3. SQLite simplifies setup while allowing relational tests, including foreign keys.
+4. Tasks reuse the GenAI scenario. Id/UserId are Guid; DueDate is DateOnly.
+   HTTP camelCase dueDate represents the PDF's due_date field.
+5. TaskItemStatus values: ToDo, InProgress, Done. Title and description are trimmed.
+   Title is required, maximum 200 characters; description allows empty, maximum 2000.
+   HTTP omitted/null description becomes empty; domain callers must supply a non-null string.
+6. DueDate is required at the HTTP boundary using nullable DateOnly plus Required.
+   Past dates represent overdue tasks. Missing, malformed, or null dates return 400.
+   The domain also rejects default(DateOnly), 0001-01-01, as an uninitialized sentinel.
+   This is a local validation decision, not a PDF requirement or a general ban on old dates.
+   Status is required and serialized as a string; integer enum input is rejected.
+7. Ownership comes only from authenticated claims. Unknown JSON members, including userId,
+   are rejected. Controllers map entities to TaskResponse, which omits ownership information.
+8. Decision confirmed by the user: keep one host with separate authentication and task APIs.
+   AuthController and TasksController use separate route groups and DTOs, sharing one
+   composition root and one database; no separate ASP.NET project is needed.
+9. Ordering remains due date then ID for deterministic ties. Creation/update timestamps and
+   creation-order tie-breaking are deferred review nits, not exercise requirements.
 
-## Proposed HTTP contract
+## Authentication and antiforgery
 
-Only the first route is implemented.
+Application exposes IAccountService; Infrastructure adapts UserManager and SignInManager.
+Identity stores salted password hashes, normalized unique usernames/emails, security stamps,
+and lockout state. The normalized username equals email, so its unique index also protects
+concurrent registration. Expected unique-constraint failures map to duplicate email;
+other database failures remain server errors.
 
-| Method | Route | Purpose / responses |
-| --- | --- | --- |
-| GET | /api/health | Implemented: public 200; liveness without a database check |
-| POST | /api/auth/register | Register: 201, 400 invalid input, 409 duplicate |
-| POST | /api/auth/login | Login: 200, 401 invalid credentials |
-| POST | /api/auth/logout | Logout: 204 |
-| GET | /api/auth/me | Current user: 200, 401 without a session |
-| GET | /api/tasks | List owned tasks: 200, 401 without a session |
-| GET | /api/tasks/{id} | Read: 200, 404 missing/not owned, 401 without a session |
-| POST | /api/tasks | Create: 201 with Location, 400 invalid input, 401 without a session |
-| PUT | /api/tasks/{id} | Update: 204, 400 invalid input, 404 missing/not owned, 401 without a session |
-| DELETE | /api/tasks/{id} | Delete: 204, 404 missing/not owned, 401 without a session |
+The SPA uses an HttpOnly SameSite=Strict cookie to avoid JavaScript token storage.
+Cookies require Secure outside Development. Login is nonpersistent, expires after one hour,
+and does not slide. HTTPS redirection/HSTS run outside Development/Testing.
+Development permits local HTTP; production needs configured HTTPS and durable data-protection keys.
 
-Translate validation failures into ProblemDetails/ValidationProblemDetails without exposing exceptions.
-There are no public task endpoints or simulated authentication in this scaffold.
+GET /api/auth/csrf issues the antiforgery cookie and returns requestToken. A global MVC
+authorization filter validates X-CSRF-TOKEN on unsafe requests, including login/registration.
+Authorization middleware runs first, so anonymous task requests return 401.
+Tokens are bound to the identity and must be refreshed after login/logout.
+No permissive CORS policy is enabled; Vite proxies /api during development.
 
-## Persistence
+Cookie events return 401/403 without redirects. Logout rotates the security stamp, invalidating
+all sessions; immediate stamp checks cost a database lookup per authenticated request.
+Five failed password attempts lock registered accounts for 15 minutes. The Development seeder
+sets LockoutEnabled=false only on its demo account, including an existing locked demo account;
+normal registrations retain lockout. Demo task edits and passwords are preserved.
+Passwords need at least eight characters, uppercase/lowercase letters, a digit, and a non-alphanumeric character.
+Account recovery, email verification, and MFA are outside this exercise slice.
 
-AppDbContext maps Tasks and Identity, with a foreign key from Task.UserId to AppUser.Id.
-SQLite does not enforce the text limits configured by HasMaxLength; domain validation is necessary.
-In-memory SQLite tests keep foreign keys enabled; they do not use the EF InMemory provider.
-EnsureCreated is used only in tests. The final application will use migrations and an idempotent
-Development seed. The application database, migrations, credentials, and authentication are pending.
+## Validation and transactions
 
-Official references consulted:
+DomainValidationException carries field errors; only it maps to 400 ValidationProblemDetails.
+ArgumentException remains a programming guard (for example, empty internal owner ID).
+HTTP DTOs are separate from Application commands and validate missing values explicitly.
+Entities validate all input before mutation.
+
+SystemTextJsonValidationMetadataProvider uses JSON property names for required-field errors.
+The invalid ModelState response factory normalizes JSON paths to camelCase field keys and
+maps root/empty-body errors to body. Implicit non-nullable parameter validation is suppressed,
+while explicit Required attributes and body-binding checks remain active. This removes the
+redundant request error without permitting a missing request body.
+Input formatter exception messages are disabled; deserialization exceptions receive safe,
+field-specific messages. Internal type names and parser positions are not returned.
+
+MVC ProblemDetailsFactory supplies type, title, status, errors, and traceId consistently for
+model binding, domain validation, ID guards, password validation, and antiforgery failures.
+Controllers use ValidationProblem; the domain handler and antiforgery filter use the shared
+factory helper. Non-field keys are body, csrfToken, and id. Duplicate registration uses the
+same factory with status 409. Development SQL command logging is reduced to Warning.
+
+Repository AddAsync/Update/Remove stage mutations. Write use cases explicitly call SaveChangesAsync,
+owning the commit boundary. GetAsync scopes by ID and owner; absent and not-owned tasks both
+produce not-found. Application explicitly stages updates without depending on EF tracking behavior.
+
+## Persistence and initialization
+
+AppDbContext maps Tasks and Identity with Task.UserId -> AppUser.Id and foreign keys enabled.
+SQLite does not enforce HasMaxLength text limits; domain validation remains necessary.
+InitialCreate and the model snapshot are checked in; dotnet-ef is pinned in the tool manifest.
+
+Only Development automatically migrates and seeds one demo user and three tasks.
+The seed preserves edits and adds samples only if the demo user has no tasks; it does not reset
+an existing account password. Other environments require explicit migrations.
+Testing replaces context/options registrations with isolated SQLite, applies real migrations,
+and uses ephemeral data-protection keys. Demo data is skipped unless explicitly requested.
+
+The file lifecycle test migrates repeatedly, closes/reopens its own temporary database,
+checks persistence, and deletes only its temporary files.
+
+## API reference
+
+The root README contains the implemented route/status table.
+Development exposes /openapi/v1.json and /scalar/v1. The document marks session requirements
+on protected routes and antiforgery on writes, with 201/204 mutation responses.
+Documentation routes are absent outside Development. Scalar's optional AI agent is disabled.
+
+## Official references
 
 - [MVC Web API](https://learn.microsoft.com/en-us/aspnet/core/web-api/?view=aspnetcore-10.0)
 - [SQLite](https://learn.microsoft.com/en-us/ef/core/providers/sqlite/)
-- [Identity for SPAs](https://learn.microsoft.com/en-gb/aspnet/core/security/authentication/identity-api-authorization?view=aspnetcore-10.0)
-- [Vite](https://vite.dev/guide/)
+- [Antiforgery](https://learn.microsoft.com/aspnet/core/security/anti-request-forgery?view=aspnetcore-10.0)
+- [Error handling](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling?view=aspnetcore-10.0)
+- [Migrations](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying)
+- [OpenAPI customization](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/customize-openapi?view=aspnetcore-10.0)
+- [Scalar integration](https://scalar.com/products/api-references/integrations/aspnetcore/integration)

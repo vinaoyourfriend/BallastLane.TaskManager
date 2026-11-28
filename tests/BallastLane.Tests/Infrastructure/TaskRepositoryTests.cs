@@ -37,20 +37,21 @@ public class TaskRepositoryTests : IAsyncLifetime
         Assert.Equal("Demo", loaded.Title);
         Assert.Equal(owner, loaded.UserId);
         Assert.Equal("Initial", loaded.Description);
-        Assert.Equal(WorkItemStatus.ToDo, loaded.Status);
+        Assert.Equal(TaskItemStatus.ToDo, loaded.Status);
         Assert.Equal(new DateOnly(2026, 12, 15), loaded.DueDate);
-        loaded.Update("Reviewed", "Updated", WorkItemStatus.Done, new DateOnly(2026, 12, 16));
+        loaded.Update("Reviewed", "Updated", TaskItemStatus.Done, new DateOnly(2026, 12, 16));
+        repository.Update(loaded);
         await repository.SaveChangesAsync();
         database.ChangeTracker.Clear();
         var updated = await repository.GetAsync(task.Id, owner);
         Assert.NotNull(updated);
         Assert.Equal("Reviewed", updated.Title);
         Assert.Equal("Updated", updated.Description);
-        Assert.Equal(WorkItemStatus.Done, updated.Status);
+        Assert.Equal(TaskItemStatus.Done, updated.Status);
         Assert.Equal(new DateOnly(2026, 12, 16), updated.DueDate);
-        Assert.True(await repository.DeleteAsync(task.Id, owner));
+        repository.Remove(updated);
+        await repository.SaveChangesAsync();
         Assert.Null(await repository.GetAsync(task.Id, owner));
-        Assert.False(await repository.DeleteAsync(task.Id, owner));
     }
 
     [Fact]
@@ -62,7 +63,6 @@ public class TaskRepositoryTests : IAsyncLifetime
         await repository.SaveChangesAsync();
         Assert.Null(await repository.GetAsync(task.Id, otherOwner));
         Assert.Empty(await repository.ListAsync(otherOwner));
-        Assert.False(await repository.DeleteAsync(task.Id, otherOwner));
         Assert.Single(await repository.ListAsync(owner));
     }
 
@@ -72,6 +72,28 @@ public class TaskRepositoryTests : IAsyncLifetime
         var repository = new TaskRepository(database);
         await repository.AddAsync(TaskItem.Create(Guid.NewGuid(), "Orphan", "", new DateOnly(2026, 12, 15)));
         await Assert.ThrowsAsync<DbUpdateException>(() => repository.SaveChangesAsync());
+    }
+
+
+    [Fact]
+    public async Task Mutations_are_not_persisted_until_the_application_commits()
+    {
+        var repository = new TaskRepository(database);
+        var task = TaskItem.Create(owner, "Original", "", new DateOnly(2026, 12, 15));
+        await using var observer = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+            .UseSqlite(connection).Options);
+        await repository.AddAsync(task);
+        Assert.False(await observer.Tasks.AnyAsync());
+        await repository.SaveChangesAsync();
+        task.Update("Changed", "", TaskItemStatus.Done, task.DueDate);
+        repository.Update(task);
+        Assert.Equal("Original", (await observer.Tasks.AsNoTracking().SingleAsync()).Title);
+        await repository.SaveChangesAsync();
+        Assert.Equal("Changed", (await observer.Tasks.AsNoTracking().SingleAsync()).Title);
+        repository.Remove(task);
+        Assert.True(await observer.Tasks.AnyAsync());
+        await repository.SaveChangesAsync();
+        Assert.False(await observer.Tasks.AnyAsync());
     }
 
     public async Task DisposeAsync()

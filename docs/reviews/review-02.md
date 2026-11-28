@@ -14,7 +14,7 @@
 
 ## New findings (Nit)
 
-- **N7.** `docs/genai.md` includes a personal absolute path (`C:/Users/vinic/...`) and "Do not initialize Git" in the prompt the panel will read. Generalize these, for example to "Work in the solution root". The prompt should read as a reusable engineering prompt, not a local session note.
+- **N7.** `docs/genai.md` includes a personal absolute local path and "Do not initialize Git" in the prompt the panel will read. Generalize these, for example to "Work in the solution root". The prompt should read as a reusable engineering prompt, not a local session note.
 - **N8.** `README.md` opens with process notes ("Initial scaffold prepared after reading all three pages…", "Git has not been initialized"). That's fine for now, but before submission the README should open with what the app does, how to run it and the demo credentials. Process notes belong in `docs/`.
 
 ## Instructions for Codex

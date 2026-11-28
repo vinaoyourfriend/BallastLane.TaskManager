@@ -1,4 +1,5 @@
 using BallastLane.Domain.Tasks;
+using BallastLane.Domain.Common;
 
 namespace BallastLane.Tests.Domain;
 
@@ -9,14 +10,14 @@ public class TaskItemTests
     {
         var owner = Guid.NewGuid();
         var dueDate = new DateOnly(2026, 12, 15);
-        var task = TaskItem.Create(owner, "  Prepare demo  ", "Walk through the API", dueDate);
+        var task = TaskItem.Create(owner, "  Prepare demo  ", "  Walk through the API  ", dueDate);
 
         Assert.NotEqual(Guid.Empty, task.Id);
         Assert.Equal(owner, task.UserId);
         Assert.Equal("Prepare demo", task.Title);
         Assert.Equal("Walk through the API", task.Description);
         Assert.Equal(dueDate, task.DueDate);
-        Assert.Equal(WorkItemStatus.ToDo, task.Status);
+        Assert.Equal(TaskItemStatus.ToDo, task.Status);
     }
 
     [Theory]
@@ -24,7 +25,7 @@ public class TaskItemTests
     [InlineData("   ")]
     [InlineData(null)]
     public void Create_rejects_missing_title(string? title)
-        => Assert.ThrowsAny<ArgumentException>(() =>
+        => Assert.Throws<DomainValidationException>(() =>
             TaskItem.Create(Guid.NewGuid(), title!, "", new DateOnly(2026, 12, 15)));
 
     [Fact]
@@ -38,12 +39,12 @@ public class TaskItemTests
         var task = TaskItem.Create(Guid.NewGuid(), "Demo", "", new DateOnly(2026, 12, 15));
         var originalId = task.Id;
         var originalOwner = task.UserId;
-        task.Update("Review", "Review test output", WorkItemStatus.Done, new DateOnly(2026, 12, 16));
+        task.Update("Review", "Review test output", TaskItemStatus.Done, new DateOnly(2026, 12, 16));
         Assert.Equal(originalId, task.Id);
         Assert.Equal(originalOwner, task.UserId);
         Assert.Equal("Review", task.Title);
         Assert.Equal("Review test output", task.Description);
-        Assert.Equal(WorkItemStatus.Done, task.Status);
+        Assert.Equal(TaskItemStatus.Done, task.Status);
         Assert.Equal(new DateOnly(2026, 12, 16), task.DueDate);
     }
 
@@ -51,20 +52,53 @@ public class TaskItemTests
     public void Update_rejects_invalid_status_without_partial_mutation()
     {
         var task = TaskItem.Create(Guid.NewGuid(), "Demo", "Original", new DateOnly(2026, 12, 15));
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
-            task.Update("Changed", "Changed", (WorkItemStatus)99, new DateOnly(2026, 12, 16)));
+        Assert.Throws<DomainValidationException>(() =>
+            task.Update("Changed", "Changed", (TaskItemStatus)99, new DateOnly(2026, 12, 16)));
         Assert.Equal("Demo", task.Title);
         Assert.Equal("Original", task.Description);
-        Assert.Equal(WorkItemStatus.ToDo, task.Status);
+        Assert.Equal(TaskItemStatus.ToDo, task.Status);
     }
 
     [Fact]
     public void Create_rejects_fields_above_documented_limits()
     {
-        Assert.Throws<ArgumentException>(() =>
+        Assert.Throws<DomainValidationException>(() =>
             TaskItem.Create(Guid.NewGuid(), new string('a', 201), "", new DateOnly(2026, 12, 15)));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.Throws<DomainValidationException>(() =>
             TaskItem.Create(Guid.NewGuid(), "Demo", new string('a', 2001), new DateOnly(2026, 12, 15)));
+    }
+
+    [Fact]
+    public void Validation_reports_all_invalid_fields()
+    {
+        var task = TaskItem.Create(Guid.NewGuid(), "Demo", "Original", new DateOnly(2026, 12, 15));
+        var error = Assert.Throws<DomainValidationException>(() =>
+            task.Update(" ", null!, (TaskItemStatus)99, new DateOnly(2026, 12, 16)));
+        Assert.Contains("title", error.Errors.Keys);
+        Assert.Contains("description", error.Errors.Keys);
+        Assert.Contains("status", error.Errors.Keys);
+        Assert.Equal("Demo", task.Title);
+    }
+
+
+    [Fact]
+    public void Create_rejects_the_default_due_date_with_a_field_error()
+    {
+        var error = Assert.Throws<DomainValidationException>(() =>
+            TaskItem.Create(Guid.NewGuid(), "Demo", "", default));
+        Assert.Equal("dueDate", Assert.Single(error.Errors).Key);
+    }
+
+    [Fact]
+    public void Invalid_due_date_does_not_partially_update_the_task()
+    {
+        var dueDate = new DateOnly(2026, 12, 15);
+        var task = TaskItem.Create(Guid.NewGuid(), "Original", "Description", dueDate);
+        Assert.Throws<DomainValidationException>(() => task.Update("Changed", "Changed", TaskItemStatus.Done, default));
+        Assert.Equal("Original", task.Title);
+        Assert.Equal("Description", task.Description);
+        Assert.Equal(TaskItemStatus.ToDo, task.Status);
+        Assert.Equal(dueDate, task.DueDate);
     }
 
     [Fact]

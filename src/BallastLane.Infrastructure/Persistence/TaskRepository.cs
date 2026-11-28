@@ -16,15 +16,9 @@ public sealed class TaskRepository(AppDbContext database) : ITaskRepository
     public async Task AddAsync(TaskItem task, CancellationToken cancellationToken = default)
         => await database.Tasks.AddAsync(task, cancellationToken);
 
+    public void Update(TaskItem task) => database.Tasks.Update(task);
+    public void Remove(TaskItem task) => database.Tasks.Remove(task);
+
     public async Task SaveChangesAsync(CancellationToken cancellationToken = default)
         => await database.SaveChangesAsync(cancellationToken);
-
-    public async Task<bool> DeleteAsync(Guid id, Guid userId, CancellationToken cancellationToken = default)
-    {
-        var task = await GetAsync(id, userId, cancellationToken);
-        if (task is null) return false;
-        database.Tasks.Remove(task);
-        await database.SaveChangesAsync(cancellationToken);
-        return true;
-    }
 }

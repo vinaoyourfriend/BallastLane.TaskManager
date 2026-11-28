@@ -1,0 +1,14 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace BallastLane.Api.Contracts;
+
+public sealed class CredentialsRequest
+{
+    private string? email;
+
+    [Required, EmailAddress, MaxLength(254)]
+    public string? Email { get => email; init => email = value?.Trim(); }
+
+    [Required, MaxLength(128)]
+    public string? Password { get; init; }
+}
