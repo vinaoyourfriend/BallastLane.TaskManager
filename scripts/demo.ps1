@@ -2,7 +2,7 @@ param([string] $BaseUrl = "http://127.0.0.1:5080")
 
 $ErrorActionPreference = "Stop"
 $BaseUrl = $BaseUrl.TrimEnd("/")
-$session = [Microsoft.PowerShell.Commands.WebRequestSession]::new()
+$session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
 
 function Invoke-ApiWrite {
     param([string] $Method, [string] $Path, [object] $Body)

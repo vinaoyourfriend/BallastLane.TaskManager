@@ -3,8 +3,8 @@
 A task management application with registration, cookie-based login, and a task API scoped to
 the signed-in user. Tasks include a title, description, status, and due date.
 
-The backend and React workspace are implemented. The frontend follow-up is ready for Review 06,
-including account access, task CRUD, status/search filters, and responsive layouts.
+The responsive React workspace supports account registration and sign-in, task creation, editing,
+and deletion, status and search filters, and overdue-date highlighting.
 
 ## Quick start
 
@@ -46,6 +46,12 @@ lockout disabled so typing mistakes cannot interrupt the demonstration. Startup 
 lockout for an existing demo account; registered users keep the normal policy.
 
 With the API running, exercise login, list/create/read/update/delete, and logout:
+
+Windows PowerShell 5.1 (included with Windows):
+
+    powershell -ExecutionPolicy Bypass -File scripts/demo.ps1
+
+PowerShell 7, if installed:
 
     pwsh -File scripts/demo.ps1
 
@@ -133,8 +139,8 @@ and cleans up. Windows uses installed headless Microsoft Edge. Other platforms n
 Chromium installed; see frontend/README.md for browser and port overrides.
 Browser screenshots/traces are under frontend/test-results and ignored by Git.
 
-The Vite development proxy is not production hosting. Same-origin production integration and
-deployment remain a final checkpoint after review.
+The Vite development proxy is for local development. Production deployment requires same-origin
+frontend hosting.
 
 ## Architecture and verification
 
@@ -159,18 +165,16 @@ Outside Development, apply migrations explicitly before running the API:
     dotnet ef database update --project src/BallastLane.Infrastructure --startup-project src/BallastLane.Api
 
 Production does not auto-migrate or seed and requires HTTPS. Deployment, durable data-protection
-key storage, and frontend hosting are outside this slice.
+key storage, and frontend hosting require deployment configuration.
 
-## User story and review
+## User story and documentation
 
 > As a registered user, I want to create, view, edit and delete my tasks, including a title,
 > description, status and due date, so that I can organize my work.
 
 Task management aligns with the GenAI example; it is a domain choice for the main CRUD application.
-All project content and future presentation materials must be in English.
 
 See [requirements](docs/requirements.md), [architecture](docs/architecture.md),
-[next steps](docs/next-steps.md), [GenAI record](docs/genai.md), and the
-[backend handoff](docs/reviews/backend-slice-handoff.md) and
-[frontend Review 05 handoff](docs/reviews/frontend-slice-handoff.md) and
-[Review 06 handoff](docs/reviews/review-05-fixes-handoff.md).
+[next steps](docs/next-steps.md), and the [GenAI record](docs/genai.md).
+
+Review history: [docs/reviews](docs/reviews/)

@@ -25,6 +25,15 @@
 
 Remaining nits, not worth delaying for: `Workspace.tsx` is still 242 lines, though it's mostly JSX after formatting. 8 lines are over 100 characters, all long strings Prettier won't break.
 
+## Addendum: fresh-clone check of `main` (`c7275d4`)
+
+The reviewer cloned `main` into an empty folder and followed the README exactly. `restore --locked-mode`, `tool restore`, `npm ci`, `dotnet run --launch-profile http` and `npm run dev` all worked. The app opened on :5173 with a clean console, `/api/auth/session` returned 200 through the proxy, and Scalar loaded. Two small fixes for Codex:
+
+- **F1. `scripts/demo.ps1` fails on Windows PowerShell 5.1.** `[Microsoft.PowerShell.Commands.WebRequestSession]::new()` throws `TypeNotFound`, because that type isn't loaded until a web cmdlet has run. The README says `pwsh`, but PowerShell 7 isn't installed on the demo machine. Replace it with `New-Object Microsoft.PowerShell.Commands.WebRequestSession`, which the reviewer verified: the full demo passes under 5.1. Then document `powershell -ExecutionPolicy Bypass -File scripts/demo.ps1` alongside `pwsh -File …`.
+- **F2. The README intro is stale.** It says *"The frontend follow-up is ready for Review 06"*. Replace it with a final description of what the app does. Remove review-process wording from the README; that history belongs in `docs/`.
+
+**F1/F2 status:** Both are fixed in the working tree. The reviewer ran `powershell -ExecutionPolicy Bypass -File scripts/demo.ps1` under Windows PowerShell 5.1, and the full flow passed (login, list, create, read, update, delete, logout). The new README intro is accurate. One suggestion: the README no longer links to `docs/reviews/`. Add one line, e.g. "Review history: [docs/reviews](docs/reviews/)", so the panel can find the AI-review trail. **Codex: commit and push these changes to `main`.**
+
 ## Before going public
 
 1. Merge `feature/frontend-workspace` and `fix/frontend-review-05` into `main`, and delete the merged feature branches, or keep them as history; either is fine.
