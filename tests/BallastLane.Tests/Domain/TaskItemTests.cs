@@ -80,6 +80,27 @@ public class TaskItemTests
         Assert.Equal("Demo", task.Title);
     }
 
+
+    [Fact]
+    public void Create_rejects_the_default_due_date_with_a_field_error()
+    {
+        var error = Assert.Throws<DomainValidationException>(() =>
+            TaskItem.Create(Guid.NewGuid(), "Demo", "", default));
+        Assert.Equal("dueDate", Assert.Single(error.Errors).Key);
+    }
+
+    [Fact]
+    public void Invalid_due_date_does_not_partially_update_the_task()
+    {
+        var dueDate = new DateOnly(2026, 12, 15);
+        var task = TaskItem.Create(Guid.NewGuid(), "Original", "Description", dueDate);
+        Assert.Throws<DomainValidationException>(() => task.Update("Changed", "Changed", TaskItemStatus.Done, default));
+        Assert.Equal("Original", task.Title);
+        Assert.Equal("Description", task.Description);
+        Assert.Equal(TaskItemStatus.ToDo, task.Status);
+        Assert.Equal(dueDate, task.DueDate);
+    }
+
     [Fact]
     public void Create_allows_overdue_tasks()
     {
