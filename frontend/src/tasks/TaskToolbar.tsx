@@ -1,3 +1,4 @@
+import { statuses } from '../api/types'
 import type { TaskStatus } from '../api/types'
 import { Icon } from '../components/Icon'
 import { statusLabels } from './status'
@@ -25,7 +26,7 @@ export function TaskToolbar({
   return (
     <div className="panel-toolbar">
       <div className="filter-tabs" aria-label="Filter tasks">
-        {(['All', 'ToDo', 'InProgress', 'Done'] as const).map((status) => (
+        {(['All', ...statuses] as const).map((status) => (
           <button
             key={status}
             aria-pressed={filter === status}

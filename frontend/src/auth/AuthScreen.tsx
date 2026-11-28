@@ -6,7 +6,7 @@ import { Brand } from '../components/Brand'
 import { Icon } from '../components/Icon'
 import { FieldError } from '../components/FormFeedback'
 import { submissionError, useErrorFocus } from '../forms'
-import { validateCredentials } from '../tasks/validation'
+import { validateCredentials } from './validation'
 
 export function AuthScreen({
   api,

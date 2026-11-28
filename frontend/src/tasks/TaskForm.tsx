@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { statuses } from '../api/types'
+import { statusLabels } from './status'
 import type { FieldErrors, TaskItem, TaskWrite } from '../api/types'
 import { FieldError } from '../components/FormFeedback'
 import { submissionError, useErrorFocus } from '../forms'
@@ -107,14 +109,17 @@ export function TaskForm({ task, onSave, onClose }: TaskFormProps) {
                 aria-invalid={!!errors.status}
                 aria-describedby={errors.status ? 'status-error' : undefined}
               >
-                <option value="ToDo">To do</option>
-                <option value="InProgress">In progress</option>
-                <option value="Done">Done</option>
+                {statuses.map((status) => (
+                  <option key={status} value={status}>
+                    {statusLabels[status]}
+                  </option>
+                ))}
               </select>
               <FieldError name="status" errors={errors} />
             </div>
             <div className="field">
               <label htmlFor="dueDate">Due date</label>
+              {/* Mirrors S7: the domain rejects the default 0001-01-01 date sentinel. */}
               <input
                 id="dueDate"
                 type="date"

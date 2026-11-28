@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { validateCredentials, validateTask } from './validation'
+import { validateTask } from './validation'
 
 const valid = {
   title: 'Review API',
@@ -23,21 +23,5 @@ describe('task form validation', () => {
       validateTask({ ...valid, title: 'x'.repeat(201), description: 'x'.repeat(2001) }),
     ).toMatchObject({ title: expect.any(Array), description: expect.any(Array) })
     expect(validateTask({ ...valid, title: '  Demo  ', dueDate: '2020-01-01' })).toEqual({})
-  })
-  it('validates credentials without trimming the password or inventing new password rules', () => {
-    expect(validateCredentials({ email: '', password: '' }, false)).toMatchObject({
-      email: expect.any(Array),
-      password: expect.any(Array),
-    })
-    expect(validateCredentials({ email: 'invalid', password: 'short' }, true)).toMatchObject({
-      email: expect.any(Array),
-      password: expect.any(Array),
-    })
-    expect(validateCredentials({ email: 'demo@example.test', password: 'short' }, false)).toEqual(
-      {},
-    )
-    expect(
-      validateCredentials({ email: 'demo@example.test', password: 'Password123!' }, true),
-    ).toEqual({})
   })
 })
