@@ -26,7 +26,8 @@ The trail is the evidence for the exercise's GenAI criterion: how AI-generated c
 | 11 | [Review 07](review-07.md) | Whole-codebase audit: security, correctness and cleanup passes | Still approved; 3 Should (S15–S17) |
 | 12 | [Review 07 fixes handoff](review-07-fixes-handoff.md) | Codex: email punctuation, stale deletion, readability and formatting | — |
 | 13 | [Review 08](review-08.md) | Review 07 fixes re-verified, with live API probing | Approved |
-| 14 | [Review 08 nits](review-08-nits.md) | Codex: clearer SQLite exception filter and consistent required-field messages | Developer verification completed |
+| 14 | [Review 08 nits](review-08-nits.md) | Codex: clearer SQLite exception filter and consistent required-field messages | — |
+| 15 | [Review 09](review-09.md) | N29/N30 re-verified; code review closed | Approved |
 
 ## Conventions
 
