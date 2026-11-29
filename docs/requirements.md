@@ -6,7 +6,7 @@ Source read in full: Net - BLA - Technical Interview Exercise - V6.pdf (3 pages)
 | --- | --- | --- |
 | 1 | C#/.NET, ASP.NET MVC, Web API, and storage | MVC controllers, .NET 10, and SQLite implemented |
 | 1 | Clean Architecture and independent components | Four projects; business rules independent of EF/HTTP |
-| 1 | Informal user story included in presentation | README story prepared; presentation pending |
+| 1 | Informal user story included in presentation | User story documented; presentation deck ready, not yet delivered |
 | 1 | CRUD API with appropriate verbs, parameters, and responses | Owner-scoped endpoints implemented/tested |
 | 1 | Create a user, log in, and persist user information | Identity registration/login and persisted accounts |
 | 1 | Application data storage and separate user storage | Tasks and Identity tables with migration |
@@ -22,10 +22,10 @@ Source read in full: Net - BLA - Technical Interview Exercise - V6.pdf (3 pages)
 | 2 | Seeded demo data and credentials | Development account and three tasks; credentials tested/documented |
 | 2 | GenAI task API: title, description, status, due_date, and user | Implemented; HTTP dueDate represents due_date |
 | 2 | Prompt/output/validation/corrections/edge cases/auth | genai.md records prompts, examples, TDD, and corrections |
-| 2 | Present story/choices/architecture/demo over Meet/Zoom with GitHub or IDE | Backend script and full browser walkthrough ready; presentation pending |
-| 3 | Quality, readability, sufficient coverage, correct functionality | Backend/frontend checks pass; independent frontend review and final setup remain |
+| 2 | Present story/choices/architecture/demo over Meet/Zoom with GitHub or IDE | Presentation deck and demo walkthrough ready; presentation not yet delivered |
+| 3 | Quality, readability, sufficient coverage, correct functionality | Backend/frontend checks pass; independent frontend review and fresh-clone setup check completed |
 | 3 | Optional/desirable: no browser console warnings | Happy-path console strictly clean; expected HTTP errors scoped to named negative tests |
-| 3 | GenAI fluency and critical evaluation | Prompt/review record maintained; presentation pending |
+| 3 | GenAI fluency and critical evaluation | Prompt/review record maintained; deck ready, presentation not yet delivered |
 
 ## Not specified
 

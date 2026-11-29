@@ -10,9 +10,12 @@ See [the final nits record](reviews/review-08-nits.md) for the changes and verif
 The full suite passed with 103 backend tests, 26 frontend tests and 12 browser scenarios,
 plus build, lint and frontend/.NET formatting checks.
 
+Independent frontend review and the fresh-clone setup check are complete.
+The presentation deck is ready but has not yet been delivered.
+
 ## Remaining work
 
-1. Prepare the presentation: story, architecture, TDD history, demo, and GenAI correction examples.
+1. Deliver the prepared presentation: story, architecture, TDD history, demo, and GenAI correction examples.
 2. Finalize any hosting/deployment choices. The demo uses the README's two-terminal API/Vite
    setup; optional single-command SPA hosting is deferred.
 
