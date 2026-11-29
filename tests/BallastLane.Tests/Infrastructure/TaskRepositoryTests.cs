@@ -1,3 +1,4 @@
+using BallastLane.Application.Tasks;
 using BallastLane.Domain.Tasks;
 using BallastLane.Infrastructure.Identity;
 using BallastLane.Infrastructure.Persistence;
@@ -94,6 +95,43 @@ public class TaskRepositoryTests : IAsyncLifetime
         Assert.True(await observer.Tasks.AnyAsync());
         await repository.SaveChangesAsync();
         Assert.False(await observer.Tasks.AnyAsync());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Save_reports_a_task_deleted_after_loading(bool deleting)
+    {
+        var repository = new TaskRepository(database);
+        var task = TaskItem.Create(owner, "Original", "Before interference", new DateOnly(2026, 12, 15));
+        await repository.AddAsync(task);
+        await repository.SaveChangesAsync();
+        database.ChangeTracker.Clear();
+        var loaded = await repository.GetAsync(task.Id, owner);
+        Assert.NotNull(loaded);
+
+        await using (var other = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+            .UseSqlite(connection).Options))
+        {
+            var removed = await other.Tasks.SingleAsync(item => item.Id == loaded.Id);
+            other.Tasks.Remove(removed);
+            await other.SaveChangesAsync();
+        }
+
+        if (deleting)
+            repository.Remove(loaded);
+        else
+        {
+            loaded.Update("Updated", "After interference", loaded.DueDate, TaskItemStatus.Done);
+            repository.Update(loaded);
+        }
+
+        var error = await Assert.ThrowsAsync<TaskNoLongerExistsException>(() => repository.SaveChangesAsync());
+        var original = Assert.IsType<DbUpdateConcurrencyException>(error.InnerException);
+        var entry = Assert.Single(original.Entries);
+        Assert.Same(loaded, entry.Entity);
+        Assert.Equal(deleting ? EntityState.Deleted : EntityState.Modified, entry.State);
+        Assert.False(await database.Tasks.AsNoTracking().AnyAsync(item => item.Id == loaded.Id));
     }
 
     public async Task DisposeAsync()

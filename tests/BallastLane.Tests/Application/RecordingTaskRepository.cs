@@ -11,6 +11,7 @@ internal sealed class RecordingTaskRepository : ITaskRepository
     public TaskItem? Updated { get; private set; }
     public TaskItem? Removed { get; private set; }
     public int SaveCount { get; private set; }
+    public Exception? SaveException { get; set; }
     public Guid LastOwner { get; private set; }
     public Guid LastId { get; private set; }
     public CancellationToken LastToken { get; private set; }
@@ -29,7 +30,7 @@ internal sealed class RecordingTaskRepository : ITaskRepository
         cancellationToken.ThrowIfCancellationRequested();
         SaveCount++;
         LastToken = cancellationToken;
-        return Task.CompletedTask;
+        return SaveException is null ? Task.CompletedTask : Task.FromException(SaveException);
     }
     public Task<IReadOnlyList<TaskItem>> ListAsync(Guid userId, CancellationToken cancellationToken = default)
     {

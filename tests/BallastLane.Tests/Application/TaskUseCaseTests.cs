@@ -69,6 +69,53 @@ public class TaskUseCaseTests
         Assert.Equal(0, repository.SaveCount);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Save_reports_a_task_deleted_after_loading_as_not_found(bool deleting)
+    {
+        var task = TaskItem.Create(owner, "Original", "", dueDate);
+        using var source = new CancellationTokenSource();
+        var repository = new RecordingTaskRepository
+        {
+            Found = task,
+            SaveException = new TaskNoLongerExistsException(new InvalidOperationException("Simulated missing row."))
+        };
+
+        var found = deleting
+            ? await new DeleteTask(repository).ExecuteAsync(task.Id, owner, source.Token)
+            : await new UpdateTask(repository).ExecuteAsync(task.Id, owner,
+                new("Updated", "Description", dueDate, TaskItemStatus.Done), source.Token);
+
+        Assert.False(found);
+        Assert.Same(task, deleting ? repository.Removed : repository.Updated);
+        Assert.Equal(1, repository.SaveCount);
+        Assert.Equal(source.Token, repository.LastToken);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Unrelated_save_failure_still_propagates(bool deleting)
+    {
+        var task = TaskItem.Create(owner, "Original", "", dueDate);
+        var failure = new InvalidOperationException("Unrelated storage failure.");
+        var repository = new RecordingTaskRepository { Found = task, SaveException = failure };
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+        {
+            if (deleting)
+                await new DeleteTask(repository).ExecuteAsync(task.Id, owner);
+            else
+                await new UpdateTask(repository).ExecuteAsync(task.Id, owner,
+                    new("Updated", "Description", dueDate, TaskItemStatus.Done));
+        });
+
+        Assert.Same(failure, error);
+        Assert.Same(task, deleting ? repository.Removed : repository.Updated);
+        Assert.Equal(1, repository.SaveCount);
+    }
+
     [Fact]
     public async Task Delete_stages_removal_and_commits_once()
     {
