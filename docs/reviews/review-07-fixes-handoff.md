@@ -4,7 +4,7 @@
 - **Reviewer:** Claude Code
 - **Date:** 2026-11-28
 - **Branch:** `fix/review-07`
-- **Baseline:** `main` at `89a7e70`
+- **Baseline:** `main` at `fb2b3f6`
 
 This is the developer's handoff for [Review 07](review-07.md), not an independent approval.
 
@@ -18,7 +18,7 @@ This is the developer's handoff for [Review 07](review-07.md), not an independen
   The new UI test checks the stale row and dialog disappear, another row survives,
   the visible count updates, and the success notice appears. The existing 500 test
   continues to verify error feedback and retention.
-- **S17:** one pure refactor commit, `c3bc0e9`:
+- **S17:** one pure refactor commit, `e8b34b1`:
   - registration errors use `ValidationProblems.Create`, preserving status and problem metadata
   - both transport and response-body failures use `networkFailure`, preserving abort errors
   - Domain and Application create/update signatures consistently use title, description,
@@ -39,7 +39,7 @@ The original frontend tests and browser scenarios retained their assertions; onl
   flow test now requires no Location header, and the README documents it.
 - **N20:** the health comment states the deliberate liveness-only behavior.
 - **N21:** `dotnet format` ran over the solution in a dedicated formatting commit,
-  `f8c5f7b`. API import order is consistent; AuthController was ordered by the S17
+  `a808add`. API import order is consistent; AuthController was ordered by the S17
   helper import change, and Program's imports were ordered in the formatting commit.
 - **N22:** comment documents UTC as the sample-date reference and local browser dates
   for overdue badges. The seed's existing UTC behavior is retained deliberately.
@@ -49,9 +49,9 @@ The original frontend tests and browser scenarios retained their assertions; onl
 
 | Finding | Red commit | Green commit | Observed failure before the fix |
 | --- | --- | --- | --- |
-| S15 | `7d6ce34` | `96c15a8` | Apostrophe registration returned 400 instead of 201; plus address already passed |
-| S16 | `5a9dbca` | `cd3b4cf` | The already-deleted task remained in the workspace after a 404 |
-| N19 | `9ff1099` | `69f24c0` | Registration emitted the inaccessible /api/auth/me Location |
+| S15 | `6ed9564` | `9265258` | Apostrophe registration returned 400 instead of 201; plus address already passed |
+| S16 | `04363df` | `3f2e2ac` | The already-deleted task remained in the workspace after a 404 |
+| N19 | `8af2365` | `b37b6a7` | Registration emitted the inaccessible /api/auth/me Location |
 
 After S15, all 15 authentication cases passed. After S16, all five workspace cases passed.
 After the S17 pure refactor, all 98 backend tests, 26 frontend tests and 12 unchanged

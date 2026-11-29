@@ -3,7 +3,7 @@
 - **Reviewer:** Claude Code (Opus 5.5)
 - **Author:** Codex
 - **Date:** 2026-11-28
-- **Scope:** Branch `fix/review-07`, 11 commits (`7d6ce34..0fdad85`) on top of `main` at `89a7e70`. Codex's notes: [Review 07 fixes handoff](review-07-fixes-handoff.md).
+- **Scope:** Branch `fix/review-07`, 11 commits (`6ed9564..83031f2`) on top of `main` at `fb2b3f6`. Codex's notes: [Review 07 fixes handoff](review-07-fixes-handoff.md).
 - **Verification:**
   - **Backend:** `dotnet test -c Release`: **98/98 passed**. `dotnet format --verify-no-changes`: clean.
   - **Frontend:** `npm test`: **26/26 passed**. The build, lint and `npm run format:check` are all clean.
@@ -26,8 +26,8 @@
 
 **Approved. Merge `fix/review-07` into `main`.** The commit history follows the order Review 07 asked for:
 - S15, S16 and N19 each have a red commit, then a green one.
-- S17 is one pure refactor commit (`c3bc0e9`).
-- `dotnet format` is its own style commit (`f8c5f7b`).
+- S17 is one pure refactor commit (`e8b34b1`).
+- `dotnet format` is its own style commit (`a808add`).
 
 | Item | Status | Evidence |
 | --- | --- | --- |

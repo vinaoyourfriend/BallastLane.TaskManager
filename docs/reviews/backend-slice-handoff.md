@@ -4,7 +4,7 @@
 - **Reviewer:** Claude Code
 - **Date:** 2026-11-28
 - **Branch:** `feature/backend-auth-tasks`
-- **Baseline:** `87c2d07` (initial scaffold)
+- **Baseline:** `c66258e` (initial scaffold)
 
 This is the developer's handoff, not a reviewer approval. The review is [Review 03](review-03.md).
 

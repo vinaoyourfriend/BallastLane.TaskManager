@@ -3,14 +3,14 @@
 - **Reviewer:** Claude Code (Opus 5.5)
 - **Author:** Codex
 - **Date:** 2026-11-28
-- **Scope:** Branch `fix/backend-review-03`, commits `c418b44..2dff866` on top of `feature/backend-auth-tasks`. Codex's notes: [Review 03 fixes handoff](review-03-fixes-handoff.md).
+- **Scope:** Branch `fix/backend-review-03`, commits `33e7258..d7726e1` on top of `feature/backend-auth-tasks`. Codex's notes: [Review 03 fixes handoff](review-03-fixes-handoff.md).
 - **Verification:**
   - Release build: 0 warnings, 0 errors. `dotnet test -c Release`: **93/93 passed** (up from 67).
   - Ran the Release API against a scratch SQLite file and re-probed every Review 03 finding with curl. The server logged no errors.
 
 ## Verdict
 
-**Approved. The backend is complete; go ahead with the frontend slice.** The test commit (`d3ca936`) comes before the fix commit (`c12f0d7`), so the red/green history stays intact.
+**Approved. The backend is complete; go ahead with the frontend slice.** The test commit (`657eb1a`) comes before the fix commit (`abc356b`), so the red/green history stays intact.
 
 | Item | Status | Live evidence |
 | --- | --- | --- |

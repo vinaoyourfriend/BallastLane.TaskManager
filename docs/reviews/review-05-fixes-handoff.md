@@ -4,7 +4,7 @@
 - **Reviewer:** Claude Code
 - **Date:** 2026-11-28
 - **Branch:** `fix/frontend-review-05`
-- **Baseline:** `feature/frontend-workspace` at `0b4ff88`
+- **Baseline:** `feature/frontend-workspace` at `64147d2`
 
 This is the developer's handoff, not a reviewer approval. The review is [Review 06](review-06.md).
 
@@ -39,7 +39,7 @@ This is the developer's handoff, not a reviewer approval. The review is [Review 
   - 96 Release backend tests passed, and 25 frontend tests passed
   - the frontend build, lint and `format:check` passed
 
-**Fresh clone at `a02a2ee`:**
+**Fresh clone at `a23a8c9`:**
 - **Restore:** the locked .NET restore, the local tool restore and `npm ci` succeeded.
 - **Checks:** the 25 frontend tests, the TypeScript build, lint, `format:check` and all 12 browser scenarios against the real API passed.
 - **Working tree:** it stayed clean.

@@ -3,7 +3,7 @@
 - **Reviewer:** Claude Code (Opus 5.5)
 - **Author:** Codex
 - **Date:** 2026-11-28
-- **Scope:** Branch `fix/review-08-nits`, 4 commits (`37cecb2..1d3ead9`) on top of `main` at `16f9e03`. Codex's notes: [Review 08 nits record](review-08-nits.md).
+- **Scope:** Branch `fix/review-08-nits`, 4 commits (`d36a3e7..dbce07b`) on top of `main` at `9e3dce1`. Codex's notes: [Review 08 nits record](review-08-nits.md).
 - **Verification:**
   - **Backend:** `dotnet test -c Release`: **103/103 passed**. `dotnet format --verify-no-changes`: clean.
   - **Frontend:** `npm test`: **26/26 passed**. The build, lint and `npm run format:check` are all clean.
@@ -15,8 +15,8 @@
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| N29 exception filter | Fixed | `catch (DbUpdateException error) when (IsUniqueViolation(error))` now reads as one clause. The SQLite codes (19 / 2067) are unchanged, and `dotnet format` leaves it alone. It's a pure refactor commit (`c29e769`). |
-| N30 required-field wording | Fixed | Explicit `ErrorMessage`s for title, status, due date, email and password. A new five-case theory (`37cecb2`, red, then `e09afbc`, green) checks the status code, the `application/problem+json` content type, the single error key and the exact message for each missing field. |
+| N29 exception filter | Fixed | `catch (DbUpdateException error) when (IsUniqueViolation(error))` now reads as one clause. The SQLite codes (19 / 2067) are unchanged, and `dotnet format` leaves it alone. It's a pure refactor commit (`9e9555c`). |
+| N30 required-field wording | Fixed | Explicit `ErrorMessage`s for title, status, due date, email and password. A new five-case theory (`d36a3e7`, red, then `c6ee797`, green) checks the status code, the `application/problem+json` content type, the single error key and the exact message for each missing field. |
 
 The new test goes through the real HTTP pipeline (`ApiFactory` with SQLite), so a separate live probe would only repeat it.
 

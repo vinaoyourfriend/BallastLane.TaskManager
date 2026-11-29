@@ -4,7 +4,7 @@
 - **Reviewer:** Claude Code
 - **Date:** 2026-11-28
 - **Branch:** `feature/frontend-workspace`
-- **Baseline:** `main` at `342fb89`, which includes the Review 04 approval
+- **Baseline:** `main` at `14f9eff`, which includes the Review 04 approval
 
 This is the developer's handoff, not a reviewer approval. The review is [Review 05](review-05.md).
 

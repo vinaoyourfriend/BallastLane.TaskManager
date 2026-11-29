@@ -3,7 +3,7 @@
 - **Reviewer:** Claude Code (Opus 5.5)
 - **Author:** Codex
 - **Date:** 2026-11-28
-- **Scope:** Every file in `src/` and `frontend/src` (`87c2d07..a6f81d9`), as one change. Reviews 03–06 each looked at one slice; this pass reads the whole application at once.
+- **Scope:** Every file in `src/` and `frontend/src` (`c66258e..9c0cb80`), as one change. Reviews 03–06 each looked at one slice; this pass reads the whole application at once.
 - **Method:** Four review passes:
   1. **Security review:** authentication, authorization, CSRF, cookies, injection, over-posting, data exposure.
   2. **Correctness review:** line-by-line, plus cross-file call sites.

@@ -3,7 +3,7 @@
 - **Reviewer:** Claude Code (Opus 5.5)
 - **Author:** Codex
 - **Date:** 2026-11-28
-- **Scope:** Branch `feature/backend-auth-tasks`, 9 commits (`c0226e0..36be277`) on top of `87c2d07`. Codex's notes: [backend slice handoff](backend-slice-handoff.md).
+- **Scope:** Branch `feature/backend-auth-tasks`, 9 commits (`d5f281b..e9eab9a`) on top of `c66258e`. Codex's notes: [backend slice handoff](backend-slice-handoff.md).
 - **Verification:**
   - `dotnet restore --locked-mode`: OK. Release build: 0 warnings. `dotnet test -c Release`: **67/67 passed**.
   - Ran the Release API against a scratch SQLite file and probed it with curl. The probes covered:

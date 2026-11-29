@@ -2,7 +2,7 @@
 
 ## Code review closed
 
-Review 08 approved the Review 07 fixes, which were merged into main at `16f9e03`.
+Review 08 approved the Review 07 fixes, which were merged into main at `9e3dce1`.
 The two optional follow-ups (N29, N30) were approved in Review 09 and merged into main:
 the SQLite exception filter is clearer, and required-field messages use consistent English wording.
 

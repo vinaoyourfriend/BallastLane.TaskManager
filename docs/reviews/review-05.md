@@ -3,7 +3,7 @@
 - **Reviewer:** Claude Code (Opus 5.5)
 - **Author:** Codex
 - **Date:** 2026-11-28
-- **Scope:** Branch `feature/frontend-workspace`, 8 commits (`449a63e..0b4ff88`) on top of the merge commit `342fb89` on `main`. Codex's notes: [frontend slice handoff](frontend-slice-handoff.md).
+- **Scope:** Branch `feature/frontend-workspace`, 8 commits (`b85d965..64147d2`) on top of the merge commit `14f9eff` on `main`. Codex's notes: [frontend slice handoff](frontend-slice-handoff.md).
 - **Verification:**
   - Backend `dotnet test -c Release`: 93/93 passed.
   - Frontend: `npm ci`, then `npm test` (Vitest): **24/24 passed**. `npm run build`: OK. `npm run lint`: clean.

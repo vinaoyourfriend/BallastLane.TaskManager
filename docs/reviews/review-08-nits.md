@@ -3,7 +3,7 @@
 - **Author:** Codex
 - **Date:** 2026-11-28
 - **Branch:** `fix/review-08-nits`
-- **Baseline:** merged `main` at `16f9e03`
+- **Baseline:** merged `main` at `9e3dce1`
 - **Source:** [Review 08](review-08.md)
 
 ## Changes
@@ -13,8 +13,8 @@
 - **N30:** explicit required-field messages for title, status, due date, email and password.
   API field keys, status codes, validation rules and problem-response format remain unchanged.
 
-Five API regression cases failed with the original DataAnnotations wording in `37cecb2`,
-then passed after `e09afbc`. The N29 pure refactor is `c29e769`.
+Five API regression cases failed with the original DataAnnotations wording in `d36a3e7`,
+then passed after `c6ee797`. The N29 pure refactor is `9e9555c`.
 
 ## Verification
 
