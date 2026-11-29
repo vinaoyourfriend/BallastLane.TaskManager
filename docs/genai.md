@@ -183,8 +183,11 @@ Locked restore, npm ci, build, lint, and frontend/.NET formatting checks passed.
 no concurrency token: simultaneous edits remain last-write-wins. No retry, schema change,
 migration, or package change was introduced.
 
-S18 is fixed on `fix/concurrent-task-writes` and awaits independent review. Review 09 predates
-this fix and is not approval of it.
+Claude Code independently reviewed and approved the fix at `2571622`. The same test selection
+failed 6/9 at `6775cb4` and passed 9/9 with the fix. The full backend, frontend and browser suites
+also passed. Two live probe runs, each with 40 delete/delete and 40 delete/PUT rounds, returned no
+500s. EF Core logging was enabled for the second run and recorded 62 real conflicts, all handled.
+Review 09 predates this fix and does not cover it.
 
 ## Concrete defect-to-test examples for the presentation
 
