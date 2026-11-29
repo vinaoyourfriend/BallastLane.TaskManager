@@ -7,7 +7,14 @@ public sealed class DeleteTask(ITaskRepository repository)
         var task = await repository.GetAsync(id, userId, cancellationToken);
         if (task is null) return false;
         repository.Remove(task);
-        await repository.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await repository.SaveChangesAsync(cancellationToken);
+        }
+        catch (TaskNoLongerExistsException)
+        {
+            return false;
+        }
         return true;
     }
 }

@@ -51,3 +51,4 @@ The trail is the evidence for the exercise's GenAI criterion: how AI-generated c
 | F1 | The demo script failed on Windows PowerShell 5.1. | Fresh-clone check |
 | S15 | Identity rejected valid email punctuation because email doubled as the username. | Live API probe |
 | S16 | A task already deleted elsewhere remained in the workspace after a 404. | Whole-codebase audit |
+| S18 | PUT/DELETE returned 500 when a task was deleted between load and save. | Live API probe |
