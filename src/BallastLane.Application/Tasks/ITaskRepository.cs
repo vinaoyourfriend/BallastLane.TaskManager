@@ -12,5 +12,9 @@ public interface ITaskRepository
     Task AddAsync(TaskItem task, CancellationToken cancellationToken = default);
     void Update(TaskItem task);
     void Remove(TaskItem task);
+    /// <summary>Commits staged task changes.</summary>
+    /// <exception cref="TaskNoLongerExistsException">
+    /// A task being updated or deleted no longer exists when the changes are saved.
+    /// </exception>
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }

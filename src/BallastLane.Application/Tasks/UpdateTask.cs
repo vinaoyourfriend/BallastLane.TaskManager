@@ -13,7 +13,14 @@ public sealed class UpdateTask(ITaskRepository repository)
         if (task is null) return false;
         task.Update(request.Title, request.Description, request.DueDate, request.Status);
         repository.Update(task);
-        await repository.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await repository.SaveChangesAsync(cancellationToken);
+        }
+        catch (TaskNoLongerExistsException)
+        {
+            return false;
+        }
         return true;
     }
 }
