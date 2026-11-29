@@ -153,6 +153,39 @@ scenarios, the frontend build and lint, and both frontend/.NET formatting checks
 See [the Review 08 handoff](reviews/review-07-fixes-handoff.md) for commit-level evidence.
 These results are developer verification; Review 08 remains independent.
 
+## S18: task deleted between load and save
+
+A final live API probe after Review 09 found that PUT and DELETE could return 500 if another
+request deleted the task after it was loaded but before changes were saved.
+
+The deterministic regression run in `6775cb4` compiled and ran eight cases: **six failed and
+two passed**. Both Infrastructure cases received `DbUpdateConcurrencyException` instead of the
+Application exception; both missing-row use-case cases propagated TaskNoLongerExistsException
+instead of returning false; the API PUT and DELETE cases returned 500 instead of 404. The two unrelated
+save-exception propagation cases already passed.
+
+The fix in `86a0c94` translates only concurrency exceptions with a nonempty entry list where
+every entry is a modified or deleted TaskItem. The Application-owned
+TaskNoLongerExistsException retains the EF exception as InnerException without referencing EF.
+UpdateTask and DeleteTask catch only that exception around SaveChangesAsync and return false;
+the existing controllers produce 404. CreateTask and global exception handling are unchanged.
+
+After the fix, all eight new cases passed. The targeted run including the existing orphan-task
+test passed **9/9**; the orphan still receives DbUpdateException. Each race is reproduced by
+deleting the loaded task through a second context on the same isolated SQLite connection,
+immediately before the real save. API interference is limited to the selected task and write
+operation; unrelated writes still succeed. No parallel requests, sleeps, or repeated attempts
+are used to reproduce the race.
+
+The full developer verification passed **111 backend tests** (Domain 12, Application 13,
+Infrastructure 6, Api 80), **26 frontend tests**, and **12 desktop/mobile browser scenarios**.
+Locked restore, npm ci, build, lint, and frontend/.NET formatting checks passed. TaskItem has
+no concurrency token: simultaneous edits remain last-write-wins. No retry, schema change,
+migration, or package change was introduced.
+
+S18 is fixed on `fix/concurrent-task-writes` and awaits independent review. Review 09 predates
+this fix and is not approval of it.
+
 ## Concrete defect-to-test examples for the presentation
 
 | Review finding | Generated defect or missing edge case | Correction and validation |
@@ -164,6 +197,7 @@ These results are developer verification; Review 08 remains independent.
 | M6 | Anonymous /me produced a console error masked by a broad allowlist | Public session 200, protected /me retained; zero-allowance happy-path browser tests fail before and pass after |
 | S15 | Identity rejected valid email punctuation as an invalid username | Apostrophe registration API test failed with 400; username character check disabled while email validation stays enabled |
 | S16 | A task deleted elsewhere stayed visible after a 404 | UI regression failed before; missing-task deletion now removes the row and keeps other rows |
+| S18 | PUT/DELETE returned 500 when another request deleted the loaded task before save | Deterministic two-context tests failed before; narrow exception translation and use-case catches now return the existing 404 |
 
 These examples connect the prompt/output to independent review, a failing behavior test, a
 correction, and passing evidence. The review trail supports the discussion; it does not replace
@@ -176,5 +210,5 @@ not extra Ballast Lane requirements. Account/CRUD flows are implemented. Optiona
 SPA hosting is deferred; the README leads with explicit two-terminal instructions.
 Review 08 approved the Review 07 follow-ups, which are merged into main. Its two optional nits
 are completed with full-suite verification; see [the completion record](reviews/review-08-nits.md).
-Final hosting choices and presentation remain pending.
+The presentation deck is ready but has not yet been delivered. Hosting and deployment remain deferred.
 This is developer evidence, not Claude's approval.

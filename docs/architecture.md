@@ -88,6 +88,15 @@ Repository AddAsync/Update/Remove stage mutations. Write use cases explicitly ca
 owning the commit boundary. GetAsync scopes by ID and owner; absent and not-owned tasks both
 produce not-found. Application explicitly stages updates without depending on EF tracking behavior.
 
+If a task is deleted between load and save, TaskRepository translates DbUpdateConcurrencyException
+only when its entry list is nonempty and every entry is a TaskItem in Modified or Deleted state.
+The Application-owned TaskNoLongerExistsException retains the original as InnerException; its
+contract is documented on ITaskRepository.SaveChangesAsync. UpdateTask and DeleteTask catch
+only this exception around the save and return false, which the existing controllers map to 404.
+Unrelated save failures still propagate, and creation is unchanged. There are no retries or
+concurrency tokens: zero affected rows means the task is gone, while simultaneous edits remain
+last-write-wins.
+
 ## Persistence and initialization
 
 AppDbContext maps Tasks and Identity with Task.UserId -> AppUser.Id and foreign keys enabled.

@@ -67,8 +67,8 @@ Dialogs use the browser top layer and inert background, explicit initial focus, 
 Escape handling, and restoration to the opener. Busy writes prevent dismissal.
 Date-only values are formatted without timezone shifts; overdue checks use the local calendar day.
 
-The frontend uses state-driven screens rather than URL routes. Production same-origin hosting,
-deployment configuration, and the final presentation remain a later checkpoint.
+The frontend uses state-driven screens rather than URL routes. The presentation deck is ready
+but has not yet been delivered. Production same-origin hosting and deployment remain deferred.
 
 ## Readability and console checks
 
